@@ -105,6 +105,8 @@ test('服务层：CRUD、重复续期、提醒、番茄、习惯与持久化', a
     // 简报与日历
     const briefing = await svc.briefing()
     assert.equal(briefing.date, localDate(now, tz))
+    // 今日完成的任务应计入简报（回归：queryTasks 默认过滤已完成任务导致计数恒为 0）
+    assert.ok(briefing.completedTodayCount >= 1)
     const calendar = await svc.calendar('2026-12-26', addDays('2026-12-26', 2))
     assert.ok(calendar['2026-12-27']?.length >= 1)
   } finally {

@@ -700,7 +700,7 @@ export class TaskFlowService extends Service {
   async briefing(): Promise<Briefing> {
     const today = this.today()
     const [tasks, habits, sessions] = await Promise.all([
-      this.queryTasks({ view: 'all', limit: this.config.maxListResults }),
+      this.queryTasks({ view: 'all', limit: this.config.maxListResults, includeCompleted: true }),
       this.habitList(),
       this.focusList(200),
     ])

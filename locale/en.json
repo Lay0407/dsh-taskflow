@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "TaskFlow",
+    "description": "To-dos in conversation: natural-language capture, today view, habit check-ins, pomodoro focus, and a local web panel.",
+    "detail": "docs/DETAIL.md"
+  }
+}

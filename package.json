@@ -1,7 +1,8 @@
 {
   "name": "@layhwang/dsh-taskflow",
-  "version": "0.2.0",
-  "description": "待办清单风格的 DeepSeek Harness 插件：自然语言收集、今日视图、清单/标签/子任务、日历排期、番茄专注与习惯打卡，附本地 Web 面板",
+  "version": "0.3.0",
+  "description": "任务流（TaskFlow）：DeepSeek Harness 待办插件——自然语言收集、今日视图、清单/标签/子任务、番茄专注与习惯打卡，附本地网页面板",
+  "icon": "./icon.svg",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lay0407/dsh-taskflow.git"
@@ -19,12 +20,17 @@
   },
   "exports": {
     ".": "./lib/index.js",
-    "./client": "./client.js"
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
   },
   "files": [
     "lib",
     "web",
     "client.js",
+    "icon.svg",
+    "locale",
+    "docs",
     "cordis.patch.yml"
   ],
   "engines": {

@@ -19,7 +19,7 @@ test('Web 面板：静态页面、快速添加、完成与清单接口', async (
   try {
     const page = await fetch(ui.url + '/')
     assert.equal(page.status, 200)
-    assert.match(await page.text(), /TaskFlow/)
+    assert.match(await page.text(), /任务流/)
 
     const init = await req('/api/bootstrap')
     assert.equal(init.json.ok, true)

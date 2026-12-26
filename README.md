@@ -1,8 +1,10 @@
-# dsh-taskflow
+# 任务流 · dsh-taskflow
 
-面向 [DeepSeek Harness (DSH)](https://github.com/demonsan/deepseek-harness) 的待办任务管理插件 bundle，提供自然语言快速收集、今日视图、清单与标签、子任务、日历排期、重复任务、番茄专注与习惯打卡等通用待办能力。
+**任务流（TaskFlow）** 是面向 [DeepSeek Harness (DSH)](https://github.com/demonsan/deepseek-harness) 的待办任务管理插件 bundle，提供自然语言快速收集、今日视图、清单与标签、子任务、日历排期、重复任务、番茄专注与习惯打卡等通用待办能力。
 
 > **免责声明**：本项目为个人学习与实验性质的独立作品，仅实现待办清单类软件的通用功能，与任何商业待办产品及 DeepSeek 官方均**无任何关联、授权或背书**，也不提供与第三方服务的账号同步或数据互通。
+
+📖 **图文使用手册**：[docs/DETAIL.zh.md](./docs/DETAIL.zh.md)（English: [docs/DETAIL.md](./docs/DETAIL.md)），同时会显示在 DSH「插件」页的任务流详情中。
 
 ## 特性
 
@@ -32,9 +34,9 @@ dsh plugin --profile desktop add link:<本仓库绝对路径>
 
 安装后重启 DSH，入口有三处：
 
-1. **侧栏「待办」页**：客户端半区注册了 `sidebar.panellist` 与 `main` 面板，直接嵌入本地 Web 面板（宿主端随插件自动启动 `127.0.0.1:13090`；端口已被占用时复用已有服务）。
+1. **侧栏「任务流」页**：客户端半区注册了 `sidebar.panellist` 与 `main` 面板，直接嵌入本地网页面板（宿主端随插件自动启动 `127.0.0.1:13090`；端口已被占用时复用已有服务）。
 2. **对话工具**：直接说「今天有什么待办」「明天下午3点交周报」，Agent 调用 `taskflow_*` 工具。
-3. **「插件」页**：可查看 / 启停 `@layhwang/dsh-taskflow` 组合包。
+3. **「插件」页**：显示任务流图标、名称与介绍，可查看 / 启停 `@layhwang/dsh-taskflow`，详情页内嵌图文使用手册。
 
 若不想随插件自动启动面板服务，在 `cordis.patch.yml` 中设 `webPanel: false`；改端口用 `webPanelPort`（需同步修改 `client.js` 中的 `PANEL_URL`）。
 

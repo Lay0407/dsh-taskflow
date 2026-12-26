@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TaskFlow</title>
+<title>任务流</title>
 <style>
   /* DSH-aligned tokens: neutral-bluish scale, hairline borders, single blue accent */
   :root {
@@ -261,8 +261,12 @@
     border-color: var(--accent); background: var(--bg);
   }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .subtask-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
-  .subtask-row input[type=checkbox] { accent-color: var(--accent); }
+  .subtask-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .subtask-row input[type=checkbox] {
+    width: 15px; height: 15px; min-height: 0; padding: 0; margin: 0; flex: 0 0 15px;
+    accent-color: var(--accent);
+  }
+  .subtask-row span { flex: 1; min-width: 0; line-height: 20px; overflow-wrap: anywhere; }
   .subtask-row.done span { text-decoration: line-through; color: var(--text-3); }
   .subtask-add { display: flex; gap: 6px; margin-top: 6px; }
   .subtask-add input {
@@ -383,7 +387,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-mark">T</div>
-      <div class="brand-name">TaskFlow</div>
+      <div class="brand-name">任务流</div>
     </div>
     <div class="nav-group">
       <div class="nav-title">视图</div>
