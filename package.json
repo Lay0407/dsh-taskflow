@@ -1,5 +1,5 @@
 {
-  "name": "@lay0407/dsh-taskflow",
+  "name": "@layhwang/dsh-taskflow",
   "version": "0.2.0",
   "description": "待办清单风格的 DeepSeek Harness 插件：自然语言收集、今日视图、清单/标签/子任务、日历排期、番茄专注与习惯打卡，附本地 Web 面板",
   "repository": {
