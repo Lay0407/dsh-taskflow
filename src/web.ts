@@ -2,9 +2,21 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
-import { Config, resolveConfig } from './config.js'
+import { Config, resolveConfig, type ResolvedConfig } from './config.js'
 import { TaskFlowError, TaskFlowService } from './store.js'
 import type { Priority, RecurrenceRule } from './model.js'
+
+/** 挂载到 DSH webServer 的同源路径前缀；远程 / 域名访问时浏览器从当前域名加载面板 */
+export const PANEL_MOUNT = '/__taskflow'
+
+export interface WebPanelHandlerOptions {
+  /** 面板挂载前缀（如 PANEL_MOUNT）；handler 会先剥掉前缀再匹配内部路由 */
+  prefix?: string
+  /** 额外的请求准入校验（独立监听时用于同源 / Host 校验；挂载到 DSH 时由宿主鉴权） */
+  allowRequest?: (req: IncomingMessage) => boolean
+  /** 拒绝浏览器标记为 cross-site 的请求（同源挂载时防 CSRF） */
+  rejectCrossSite?: boolean
+}
 
 export interface WebUiOptions {
   /** 监听端口，默认 13090；传 0 由系统分配 */
@@ -108,12 +120,12 @@ function asRecurrence(value: unknown): RecurrenceRule | undefined {
   }
 }
 
-export async function startWebUi(options: WebUiOptions = {}): Promise<WebUiHandle> {
-  const host = options.host ?? '127.0.0.1'
-  const port = options.port ?? 13090
-  const resolved = resolveConfig(options.config ?? {})
-  const ctx = new Context()
-  const service = new TaskFlowService(ctx, resolved)
+export function createWebPanelHandler(
+  service: TaskFlowService,
+  resolved: ResolvedConfig,
+  options: WebPanelHandlerOptions = {},
+): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
+  const prefix = (options.prefix ?? '').replace(/\/+$/, '')
 
   async function dispatch(method: string, pathname: string, body: Record<string, unknown>): Promise<unknown> {
     const seg = pathname.split('/').filter(Boolean).slice(1) // 去掉 'api'
@@ -217,16 +229,28 @@ export async function startWebUi(options: WebUiOptions = {}): Promise<WebUiHandl
     throw new TaskFlowError(`未知接口：${method} ${pathname}`, 'NOT_FOUND')
   }
 
-  let actualPort = port
-  const server = createServer(async (req, res) => {
+  return async (req, res) => {
     try {
-      if (!isAllowedRequest(req, host, actualPort)) {
+      if (options.allowRequest && !options.allowRequest(req)) {
         res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' })
         res.end(JSON.stringify({ ok: false, error: '拒绝跨源请求', code: 'FORBIDDEN' }))
         return
       }
-      const url = new URL(req.url ?? '/', `http://${host}`)
-      const pathname = url.pathname
+      if (options.rejectCrossSite && req.headers['sec-fetch-site'] === 'cross-site') {
+        res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' })
+        res.end(JSON.stringify({ ok: false, error: '拒绝跨站请求', code: 'FORBIDDEN' }))
+        return
+      }
+      const url = new URL(req.url ?? '/', 'http://panel.local')
+      let pathname = url.pathname
+      if (prefix) {
+        if (pathname !== prefix && !pathname.startsWith(prefix + '/')) {
+          res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+          res.end('Not found')
+          return
+        }
+        pathname = pathname.slice(prefix.length) || '/'
+      }
       if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
         const html = await readFile(pagePath)
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
@@ -252,7 +276,22 @@ export async function startWebUi(options: WebUiOptions = {}): Promise<WebUiHandl
         sendJson(res, 500, { ok: false, error: '服务器内部错误', code: 'INTERNAL' })
       }
     }
-  })
+  }
+}
+
+export async function startWebUi(options: WebUiOptions = {}): Promise<WebUiHandle> {
+  const host = options.host ?? '127.0.0.1'
+  const port = options.port ?? 13090
+  const resolved = resolveConfig(options.config ?? {})
+  const ctx = new Context()
+  const service = new TaskFlowService(ctx, resolved)
+
+  let actualPort = port
+  const server = createServer(
+    createWebPanelHandler(service, resolved, {
+      allowRequest: (req) => isAllowedRequest(req, host, actualPort),
+    }),
+  )
 
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject)

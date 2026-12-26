@@ -1,13 +1,15 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Context } from '@deepseek-ai/cordis'
 import { Config, resolveConfig } from './config.js'
 import { TaskFlowService } from './store.js'
 import { registerTools } from './tools.js'
-import { startWebUi, type WebUiHandle } from './web.js'
+import { createWebPanelHandler, PANEL_MOUNT, startWebUi, type WebUiHandle } from './web.js'
 
 export { Config } from './config.js'
 export type { Config as ConfigShape } from './config.js'
 export { TaskFlowService } from './store.js'
 export { parseQuickAdd } from './quickadd.js'
+export { PANEL_MOUNT } from './web.js'
 
 export const name = 'dsh-taskflow'
 export const inject = ['tools']
@@ -21,6 +23,16 @@ declare module '@deepseek-ai/cordis' {
 function emit(ctx: Context, event: string, payload: unknown): void {
   const emitter = ctx as unknown as { emit: (name: string, data: unknown) => void }
   emitter.emit(event, payload)
+}
+
+/** DSH 宿主 webServer 的最小契约（@deepseek-ai/dsh-host-webserver 的可选服务） */
+interface HostWebServer {
+  register(route: {
+    kind: 'prefix'
+    path: string
+    auth?: 'anonymous' | 'required' | 'deny'
+    handler: (req: IncomingMessage, res: ServerResponse) => void | Promise<void>
+  }): () => void
 }
 
 export async function apply(ctx: Context, config: Config): Promise<void> {
@@ -64,7 +76,27 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     })
   }
 
-  // 本地 Web 面板：供 DSH 侧栏「待办」页嵌入；端口已被占用时视为已有面板在运行
+  // 同源挂载到 DSH Web 服务：通过域名 / 远程访问（如手机浏览器）时，客户端半区
+  // 从当前页面同源加载面板，不再依赖只有本机才能访问的 127.0.0.1:13090
+  ctx.inject(['webServer'], (webCtx) => {
+    const webServer = (webCtx as unknown as { webServer?: HostWebServer }).webServer
+    if (!webServer || typeof webServer.register !== 'function') return
+    const handler = createWebPanelHandler(service, resolved, {
+      prefix: PANEL_MOUNT,
+      rejectCrossSite: true,
+    })
+    webCtx.effect(() =>
+      webServer.register({
+        kind: 'prefix',
+        path: PANEL_MOUNT,
+        auth: 'required',
+        handler: (req, res) => handler(req, res),
+      }),
+    )
+  })
+
+  // 本地 Web 面板：桌面端（Electron 自定义协议）回退入口，以及独立浏览器访问；
+  // 端口已被占用时视为已有面板在运行
   if (resolved.webPanel) {
     ctx.effect(() => {
       let stopped = false

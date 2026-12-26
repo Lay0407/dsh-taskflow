@@ -3,8 +3,11 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { request } from 'node:http'
-import { startWebUi } from '../lib/web.js'
+import { createServer, request } from 'node:http'
+import { Context } from '@deepseek-ai/cordis'
+import { startWebUi, createWebPanelHandler, PANEL_MOUNT } from '../lib/web.js'
+import { resolveConfig } from '../lib/config.js'
+import { TaskFlowService } from '../lib/store.js'
 
 test('Web 面板：静态页面、快速添加、完成与清单接口', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'dsh-taskflow-web-'))
@@ -82,6 +85,52 @@ test('Web 面板：拒绝跨源请求与非 JSON 请求体', async () => {
     assert.equal(boot.data.tasks.length, 0)
   } finally {
     await ui.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('同源挂载：前缀路由提供页面与 API，前缀外 404，跨站请求被拒', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'dsh-taskflow-mount-'))
+  const resolved = resolveConfig({ dataDir: dir, timezone: 'Asia/Shanghai' })
+  const ctx = new Context()
+  const service = new TaskFlowService(ctx, resolved)
+  const handler = createWebPanelHandler(service, resolved, { prefix: PANEL_MOUNT, rejectCrossSite: true })
+  const server = createServer((req, res) => { void handler(req, res) })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  const origin = `http://127.0.0.1:${port}`
+  try {
+    const page = await fetch(`${origin}${PANEL_MOUNT}/`)
+    assert.equal(page.status, 200)
+    assert.match(await page.text(), /任务流/)
+
+    const boot = await (await fetch(`${origin}${PANEL_MOUNT}/api/bootstrap`)).json()
+    assert.equal(boot.ok, true)
+    assert.equal(boot.data.projects[0].id, 'inbox')
+
+    const added = await fetch(`${origin}${PANEL_MOUNT}/api/quick-add`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: '同源挂载创建的任务' }),
+    })
+    assert.equal(added.status, 200)
+    assert.equal((await added.json()).ok, true)
+
+    const outside = await fetch(`${origin}/api/bootstrap`)
+    assert.equal(outside.status, 404)
+
+    const cross = await fetch(`${origin}${PANEL_MOUNT}/api/quick-add`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' },
+      body: JSON.stringify({ text: '不应创建' }),
+    })
+    assert.equal(cross.status, 403)
+
+    const snapshot = await service.snapshot()
+    assert.equal(snapshot.db.tasks.length, 1)
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+    await service.dispose()
     rmSync(dir, { recursive: true, force: true })
   }
 })

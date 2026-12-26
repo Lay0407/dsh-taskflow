@@ -490,8 +490,13 @@ function toast(msg, err = false) {
   el.textContent = msg; el.className = 'toast show' + (err ? ' err' : '');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.className = 'toast', 2400);
 }
+// 面板可能挂在根路径（独立服务）或前缀下（DSH 同源挂载），按当前页面路径推导 API 基址
+const API_BASE = (() => {
+  const raw = (typeof location !== 'undefined' ? location.pathname : '/').replace(/\/index\.html$/, '');
+  return raw.replace(/\/+$/, '');
+})();
 async function api(path, method = 'GET', body) {
-  const r = await fetch('/api' + path, {
+  const r = await fetch(API_BASE + '/api' + path, {
     method, headers: body ? { 'content-type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
   });

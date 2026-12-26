@@ -34,15 +34,15 @@ dsh plugin --profile desktop add link:<本仓库绝对路径>
 
 安装后重启 DSH，入口有三处：
 
-1. **侧栏「任务流」页**：客户端半区注册了 `sidebar.panellist` 与 `main` 面板，直接嵌入本地网页面板（宿主端随插件自动启动 `127.0.0.1:13090`；端口已被占用时复用已有服务）。
+1. **侧栏「任务流」页**：客户端半区注册了 `sidebar.panellist` 与 `main` 面板。插件会向 DSH 宿主 Web 服务注册同源路由 `/__taskflow/`（`auth: required`，仅已登录 / 已配对的浏览器会话可访问），面板从当前页面同源加载，因此**本机、DSH Web 以及经域名 / 远程访问的手机浏览器都能正常打开**；桌面端（Electron 自定义协议）若同源路由不可用，会自动回退到本机 `127.0.0.1:13090`。
 2. **对话工具**：直接说「今天有什么待办」「明天下午3点交周报」，Agent 调用 `taskflow_*` 工具。
 3. **「插件」页**：显示任务流图标、名称与介绍，可查看 / 启停 `@layhwang/dsh-taskflow`，详情页内嵌图文使用手册。
 
-若不想随插件自动启动面板服务，在 `cordis.patch.yml` 中设 `webPanel: false`；改端口用 `webPanelPort`（需同步修改 `client.js` 中的 `PANEL_URL`）。
+`webPanel`（默认 `true`）只控制是否额外启动本机 `127.0.0.1:13090` 独立面板服务（桌面端回退与独立访问用），`webPanelPort` 可改端口；同源路由不依赖该端口，远程 / 域名访问不受影响。
 
 ## 本地 Web 面板
 
-插件附一个独立的浏览器待办面板，与 DSH 插件**共享同一份 `tasks.json`**：在网页里勾选/新增的任务，Agent 对话里立即可见，反之亦然。
+除侧栏同源面板外，插件还附带一个可独立运行的浏览器面板（与 DSH 插件**共享同一份 `tasks.json`**：在网页里勾选/新增的任务，Agent 对话里立即可见，反之亦然）。
 
 ```bash
 npm run ui
@@ -67,8 +67,8 @@ npm run ui
 | `autoBriefing` | `false` | 会话创建时广播今日简报事件 |
 | `maxListResults` | `50` | 查询工具默认返回上限 |
 | `enableReminderTimer` | `true` | 是否启用到期提醒定时器 |
-| `webPanel` | `true` | 随插件自动启动本地 Web 面板（供侧栏「待办」页嵌入） |
-| `webPanelPort` | `13090` | 本地 Web 面板端口 |
+| `webPanel` | `true` | 随插件自动启动本机独立 Web 面板（侧栏同源路由始终启用，不依赖此项） |
+| `webPanelPort` | `13090` | 本机独立 Web 面板端口（桌面端回退地址） |
 
 ## 工具清单
 

@@ -4,8 +4,21 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const PANEL_ID = 'taskflow'
     const NS = 'taskflow'
-    const PANEL_URL = 'http://127.0.0.1:13090/'
+    // 与宿主同源挂载路径（DSH webServer 注册，经域名 / 远程访问同样可达）
+    const PANEL_PATH = '/__taskflow/'
+    // 桌面端自定义协议（dsh-app://）或同源路由不可用时的本机回退地址
+    const FALLBACK_URL = 'http://127.0.0.1:13090/'
     const inject = ['slots', 'locale']
+
+    function resolvePanelUrl() {
+      try {
+        const { protocol, origin } = window.location
+        if (origin && origin !== 'null' && (protocol === 'http:' || protocol === 'https:' || protocol === 'dsh-app:')) {
+          return origin + PANEL_PATH
+        }
+      } catch (error) {}
+      return FALLBACK_URL
+    }
 
     function TaskflowIcon() {
       return React.createElement('svg', {
@@ -26,9 +39,14 @@ window.__ModuleLoader__.load({
     }
 
     function TaskflowPage() {
+      const [src, setSrc] = React.useState(resolvePanelUrl)
+      const handleError = React.useCallback(() => {
+        setSrc((current) => (current === FALLBACK_URL ? current : FALLBACK_URL))
+      }, [])
       return React.createElement('iframe', {
-        src: PANEL_URL,
+        src,
         title: '待办清单',
+        onError: handleError,
         style: { width: '100%', height: '100%', border: '0', display: 'block' },
       })
     }

@@ -16,9 +16,9 @@ export interface Config {
     maxListResults?: number;
     /** 是否启用到期提醒定时器 */
     enableReminderTimer?: boolean;
-    /** 随插件自动启动本地 Web 面板（供 DSH 侧栏「待办」页嵌入） */
+    /** 是否额外启动本机独立 Web 面板（侧栏同源路由始终启用，不依赖此项） */
     webPanel?: boolean;
-    /** 本地 Web 面板端口，默认 13090 */
+    /** 本机独立 Web 面板端口，默认 13090（桌面端回退地址） */
     webPanelPort?: number;
 }
 export declare const Config: z<Config>;
