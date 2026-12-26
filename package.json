@@ -1,6 +1,6 @@
 {
   "name": "@layhwang/dsh-taskflow",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "任务流（TaskFlow）：DeepSeek Harness 任务管理插件——对话里主动记录待办、今日视图、日历排期、清单/标签/子任务、番茄专注与习惯打卡，附网页面板",
   "icon": "./icon.svg",
   "repository": {

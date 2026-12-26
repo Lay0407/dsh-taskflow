@@ -50,8 +50,9 @@ On small screens the layout switches to horizontal view tabs, a drawer sidebar, 
 
 ### Calendar view
 
-- **Calendar** in the sidebar shows a month grid starting on Monday: each day lists up to two tasks due that date (`+N` for more), priority color bars, overdue highlighted, completed struck through. On small screens cells collapse to colored dots with the full agenda below.
-- `‹ ›` switches months and **Today** jumps back; click any date (including leading/trailing days) to see its agenda below.
+- **Calendar** in the sidebar shows a month grid starting on Monday: each day lists up to three tasks due that date (`+N` beside the date number for more), priority color bars, overdue highlighted, completed struck through. On small screens cells collapse to colored dots with the full agenda below.
+- `‹ ›` switches months and **Today** jumps back; clicking anywhere in a cell (task chip, `+N`, or blank space, including leading/trailing days) selects that date and lists its agenda below.
+- Clicking a task chip inside a cell also opens that task's detail drawer right away, so dates, times, or completion are one click away.
 - The input box adds a task straight to the selected date (Enter to save); clicking an agenda task opens its detail drawer.
 
 ## Focus and habits

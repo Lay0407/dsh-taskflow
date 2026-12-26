@@ -175,6 +175,7 @@
 
   .content { flex: 1; overflow-y: auto; padding: 2px 28px 40px; }
   .content-inner { max-width: 880px; }
+  .content-inner.wide { max-width: 1080px; }
   .section { margin-bottom: 20px; }
   .section-head {
     display: flex; align-items: baseline; gap: 8px; height: 28px;
@@ -264,19 +265,28 @@
   .cal-weekdays span { text-align: center; font-size: 11px; line-height: 20px; color: var(--text-3); }
   .cal-grid {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5px;
+    grid-auto-rows: minmax(94px, 1fr);
     background: var(--border); border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden;
   }
   .cal-cell {
     appearance: none; border: 0; background: var(--bg); color: inherit; font: inherit;
-    min-height: 88px; min-width: 0; padding: 5px 5px 4px; display: flex; flex-direction: column;
+    min-height: 94px; min-width: 0; padding: 5px 6px 5px; display: flex; flex-direction: column;
     align-items: stretch; gap: 3px; text-align: left; cursor: pointer; transition: background .12s;
   }
   .cal-cell:hover { background: var(--layer-1); }
-  .cal-cell.other .cal-daynum, .cal-cell.other .cal-chips, .cal-cell.other .cal-dots { opacity: .45; }
+  .cal-cell.other { background: var(--sidebar); }
+  .cal-cell.other .cal-dayhead, .cal-cell.other .cal-chips, .cal-cell.other .cal-dots { opacity: .5; }
   .cal-cell.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .cal-cell.selected:hover { background: var(--accent-soft); }
+  .cal-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .cal-dayhead { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 20px; }
   .cal-daynum { display: flex; align-items: center; height: 20px; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
   .cal-daynum span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
   .cal-cell.today .cal-daynum span { background: var(--accent); color: #fff; font-weight: 600; }
+  .cal-more {
+    font-size: 10px; line-height: 14px; color: var(--text-3); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   .cal-chips { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .cal-chip {
     display: block; max-width: 100%; padding: 0 4px; border-radius: 4px;
@@ -284,13 +294,14 @@
     font-size: 11px; line-height: 17px; color: var(--text-2);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .cal-cell.selected .cal-chip { background: var(--bg); }
   .cal-chip.p1 { border-left-color: var(--p1); }
   .cal-chip.p2 { border-left-color: var(--p2); }
   .cal-chip.p3 { border-left-color: var(--p3); }
   .cal-chip.overdue { color: var(--danger); }
   .cal-chip.done { text-decoration: line-through; color: var(--text-3); opacity: .7; }
-  .cal-more { padding-left: 4px; font-size: 10px; line-height: 14px; color: var(--text-3); }
   .cal-dots { display: none; gap: 3px; align-items: center; flex-wrap: wrap; min-height: 8px; }
+  .cal-dots .cal-more { padding-left: 2px; }
   .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); }
   .cal-dot.p1 { background: var(--p1); }
   .cal-dot.p2 { background: var(--p2); }
@@ -465,11 +476,13 @@
     .cal-toolbar .btn { height: 30px; }
     .cal-title { font-size: 14px; min-width: 88px; }
     .cal-summary { display: none; }
+    .cal-grid { grid-auto-rows: minmax(58px, auto); }
     .cal-cell { min-height: 58px; padding: 4px 2px 5px; align-items: center; }
+    .cal-dayhead { justify-content: center; width: 100%; }
+    .cal-dayhead .cal-more { display: none; }
     .cal-daynum { justify-content: center; width: 100%; }
     .cal-chips { display: none; }
     .cal-dots { display: flex; justify-content: center; width: 100%; gap: 2px; }
-    .cal-more { padding-left: 0; }
     .cal-add input { font-size: 16px; height: 40px; }
     .cal-add .btn { height: 40px; }
     .modal-backdrop { align-items: flex-end; padding: 0; }
@@ -876,16 +889,19 @@ function renderCalendar() {
   const cellCount = Math.ceil((lead + daysInMonth) / 7) * 7;
   const map = calendarTasksByDate();
   const isOverdue = t => t.status === 'active' && t.dueDate < today;
+  const CHIP_MAX = 3;
   const cells = [];
   for (let i = 0; i < cellCount; i++) {
     const date = addDays(first, i - lead);
     const list = map[date] || [];
     const inMonth = date.slice(0, 7) === state.calMonth;
-    const shown = list.slice(0, 2);
+    const shown = list.slice(0, CHIP_MAX);
+    const more = list.length > CHIP_MAX
+      ? `<span class="cal-more" title="还有 ${list.length - CHIP_MAX} 项，点击查看当日安排">+${list.length - CHIP_MAX}</span>` : '';
     cells.push(`<button type="button" class="cal-cell ${inMonth ? '' : 'other'} ${date === state.calDate ? 'selected' : ''} ${date === today ? 'today' : ''}" data-cal-day="${date}" aria-label="${dayLongLabel(date)}，${list.length} 项">
-      <span class="cal-daynum"><span>${Number(date.slice(8))}</span></span>
-      <span class="cal-chips">${shown.map(t => `<span class="cal-chip p${t.priority} ${t.status === 'completed' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}" data-task="${esc(t.id)}" title="${esc(t.title)}">${esc(t.title)}</span>`).join('')}${list.length > shown.length ? `<span class="cal-more">+${list.length - shown.length}</span>` : ''}</span>
-      <span class="cal-dots">${list.slice(0, 4).map(t => `<span class="cal-dot p${t.priority} ${t.status === 'completed' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}"></span>`).join('')}${list.length > 4 ? `<span class="cal-more">+${list.length - 4}</span>` : ''}</span>
+      <span class="cal-dayhead" aria-hidden="true"><span class="cal-daynum"><span>${Number(date.slice(8))}</span></span>${more}</span>
+      <span class="cal-chips" aria-hidden="true">${shown.map(t => `<span class="cal-chip p${t.priority} ${t.status === 'completed' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}" data-task="${esc(t.id)}" title="${esc(t.title)}">${esc(t.title)}</span>`).join('')}</span>
+      <span class="cal-dots" aria-hidden="true">${list.slice(0, 4).map(t => `<span class="cal-dot p${t.priority} ${t.status === 'completed' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}"></span>`).join('')}${list.length > 4 ? `<span class="cal-more">+${list.length - 4}</span>` : ''}</span>
     </button>`);
   }
   const selDate = state.calDate;
@@ -946,12 +962,11 @@ async function createHabit() {
 }
 function renderContent() {
   const today = state.data.today;
-  let html = '<div class="content-inner">';
   if (state.view === 'calendar' && !state.projectId) {
-    html += renderCalendar() + '</div>';
-    $('#content').innerHTML = html;
+    $('#content').innerHTML = `<div class="content-inner wide">${renderCalendar()}</div>`;
     return;
   }
+  let html = '<div class="content-inner">';
   const tasks = visibleTasks();
   if (state.view === 'today' && !state.projectId) html += renderStrip();
   if (!tasks.length) {
@@ -1195,17 +1210,25 @@ $('#content').addEventListener('click', e => {
     void addCalendarTask();
     return;
   }
+  // 日历格子：整格（含格子里的任务条）都先选中该日期；点在任务条上时再打开任务详情
+  const dayCell = e.target.closest('[data-cal-day]');
+  if (dayCell) {
+    const date = dayCell.dataset.calDay;
+    const chip = e.target.closest('[data-task]');
+    state.calDate = date;
+    state.calMonth = date.slice(0, 7);
+    if (chip && dayCell.contains(chip)) {
+      state.selectedId = chip.dataset.task;
+      detailDirty = false;
+    }
+    render();
+    return;
+  }
   const task = e.target.closest('[data-task]');
   if (task) {
     state.selectedId = task.dataset.task; detailDirty = false; render();
     if (innerWidth <= 960) { closeSidebar(); $('#scrim').classList.add('open'); }
     return;
-  }
-  const dayCell = e.target.closest('[data-cal-day]');
-  if (dayCell) {
-    state.calDate = dayCell.dataset.calDay;
-    state.calMonth = state.calDate.slice(0, 7);
-    render();
   }
 });
 

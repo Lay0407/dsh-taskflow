@@ -27,6 +27,11 @@ test('Web 面板：静态页面、快速添加、完成与清单接口', async (
     assert.match(pageHtml, /日历/)
     assert.match(pageHtml, /开始专注/)
     assert.match(pageHtml, /id="focus-modal"/)
+    // 日历：宽容器、日期行含 +N，整格可点（点任务条时同时选中当天）
+    assert.match(pageHtml, /content-inner wide/)
+    assert.match(pageHtml, /class="cal-dayhead"/)
+    assert.match(pageHtml, /const CHIP_MAX = 3/)
+    assert.match(pageHtml, /dayCell\.contains\(chip\)/)
 
     const init = await req('/api/bootstrap')
     assert.equal(init.json.ok, true)
