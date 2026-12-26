@@ -21,21 +21,20 @@
 需要 Node.js `^22.19.0 || >=24.0.0` 与 DSH 运行环境。
 
 ```bash
-# 构建（本仓库已附带 lib/ 构建产物，可直接安装）
+# 从 npm 安装（推荐）
+dsh plugin --profile desktop add @lay0407/dsh-taskflow   # DSH Desktop
+dsh plugin --profile web add @lay0407/dsh-taskflow       # DSH Web
+
+# 或从源码 checkout 安装（本仓库已附带 lib/ 构建产物）
 npm run build
-
-# DSH Desktop（desktop profile）
 dsh plugin --profile desktop add link:<本仓库绝对路径>
-
-# DSH Web（web profile）
-dsh plugin --profile web add link:<本仓库绝对路径>
 ```
 
 安装后重启 DSH，入口有三处：
 
 1. **侧栏「待办」页**：客户端半区注册了 `sidebar.panellist` 与 `main` 面板，直接嵌入本地 Web 面板（宿主端随插件自动启动 `127.0.0.1:13090`；端口已被占用时复用已有服务）。
 2. **对话工具**：直接说「今天有什么待办」「明天下午3点交周报」，Agent 调用 `taskflow_*` 工具。
-3. **「插件」页**：可查看 / 启停 `dsh-taskflow` 组合包。
+3. **「插件」页**：可查看 / 启停 `@lay0407/dsh-taskflow` 组合包。
 
 若不想随插件自动启动面板服务，在 `cordis.patch.yml` 中设 `webPanel: false`；改端口用 `webPanelPort`（需同步修改 `client.js` 中的 `PANEL_URL`）。
 

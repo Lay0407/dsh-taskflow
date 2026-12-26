@@ -1,6 +1,6 @@
 - insert:
     - id: dsh-taskflow
-      name: 'dsh-taskflow'
+      name: '@lay0407/dsh-taskflow'
       config:
         timezone: 'Asia/Shanghai'
         reminderLeadMinutes: 15

@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-taskflow',
+  id: '@lay0407/dsh-taskflow',
   factory: (require) => {
     const React = require('react')
     const PANEL_ID = 'taskflow'
