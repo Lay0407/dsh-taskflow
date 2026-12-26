@@ -1,7 +1,7 @@
 {
-  "name": "dsh-ticktick",
+  "name": "dsh-taskflow",
   "version": "0.1.0",
-  "description": "滴答清单风格的 DeepSeek Harness 插件：自然语言收集、今日视图、清单/标签/子任务、日历排期、番茄专注与习惯打卡",
+  "description": "待办清单风格的 DeepSeek Harness 插件：自然语言收集、今日视图、清单/标签/子任务、日历排期、番茄专注与习惯打卡",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -19,7 +19,7 @@
     "dsh-plugin",
     "dsh",
     "deepseek-harness",
-    "ticktick",
+    "taskflow",
     "todo",
     "task-management"
   ],

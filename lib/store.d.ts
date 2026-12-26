@@ -1,8 +1,8 @@
 import { Service, type Context } from '@deepseek-ai/cordis';
 import type { ResolvedConfig } from './config.js';
-import { type FocusSession, type Habit, type Priority, type Project, type RecurrenceRule, type Task, type TickTickDatabase } from './model.js';
+import { type FocusSession, type Habit, type Priority, type Project, type RecurrenceRule, type Task, type TaskFlowDatabase } from './model.js';
 import { type QuickAddParse } from './quickadd.js';
-export declare class TickTickError extends Error {
+export declare class TaskFlowError extends Error {
     readonly code: string;
     constructor(message: string, code: string);
 }
@@ -46,7 +46,7 @@ export interface Briefing {
     todayTasks: Task[];
     pendingHabits: string[];
 }
-export declare class TickTickService extends Service {
+export declare class TaskFlowService extends Service {
     private readonly config;
     private db;
     private queue;
@@ -115,7 +115,7 @@ export declare class TickTickService extends Service {
     sessionBriefing(): Promise<Briefing>;
     /** 供未来 UI 半侧通过 RPC 调用的统一快照 */
     snapshot(): Promise<{
-        db: TickTickDatabase;
+        db: TaskFlowDatabase;
         today: string;
     }>;
     /** 插件卸载时等待所有写入完成（写操作本身已即时落盘） */

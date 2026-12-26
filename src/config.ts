@@ -1,7 +1,7 @@
 import z from '@deepseek-ai/schemastery'
 
 export interface Config {
-  /** 数据目录；留空则使用 $DSH_HOME/ticktick 或 ~/.dsh/ticktick */
+  /** 数据目录；留空则使用 $DSH_HOME/taskflow 或 ~/.dsh/taskflow */
   dataDir?: string
   /** 用于"今天/明天"与提醒判定的 IANA 时区 */
   timezone?: string
@@ -44,7 +44,7 @@ export interface ResolvedConfig {
 export function resolveConfig(config: Config): ResolvedConfig {
   const home = process.env.DSH_HOME
   return {
-    dataDir: config.dataDir || `${home || `${process.env.HOME || process.env.USERPROFILE || '.'}/.dsh`}/ticktick`,
+    dataDir: config.dataDir || `${home || `${process.env.HOME || process.env.USERPROFILE || '.'}/.dsh`}/taskflow`,
     timezone: config.timezone || 'Asia/Shanghai',
     defaultProjectId: config.defaultProjectId || 'inbox',
     reminderLeadMinutes: config.reminderLeadMinutes ?? 15,

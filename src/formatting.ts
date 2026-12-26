@@ -48,5 +48,5 @@ export function presentationMeta(
   count: number,
   extra?: Record<string, unknown>,
 ): Record<string, unknown> {
-  return { plugin: 'dsh-ticktick', kind, count, ...extra }
+  return { plugin: 'dsh-taskflow', kind, count, ...extra }
 }

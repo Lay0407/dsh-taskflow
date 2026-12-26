@@ -1,8 +1,8 @@
-# dsh-ticktick
+# dsh-taskflow
 
-面向 [DeepSeek Harness (DSH)](https://github.com/demonsan/deepseek-harness) 的待办任务管理插件 bundle，功能设计参考滴答清单的常见体验：自然语言快速收集、今日视图、清单与标签、子任务、日历排期、重复任务、番茄专注与习惯打卡。
+面向 [DeepSeek Harness (DSH)](https://github.com/demonsan/deepseek-harness) 的待办任务管理插件 bundle，提供自然语言快速收集、今日视图、清单与标签、子任务、日历排期、重复任务、番茄专注与习惯打卡等通用待办能力。
 
-> **免责声明**：本项目为个人学习与实验性质的独立作品，仅模仿待办类产品的通用功能与交互风格；与「滴答清单 / TickTick」及「DeepSeek」官方均**无任何关联、授权或背书**，不提供与上述产品的账号同步或数据互通。如需使用官方产品，请访问其官方网站。
+> **免责声明**：本项目为个人学习与实验性质的独立作品，仅实现待办清单类软件的通用功能，与任何商业待办产品及 DeepSeek 官方均**无任何关联、授权或背书**，也不提供与第三方服务的账号同步或数据互通。
 
 ## 特性
 
@@ -12,9 +12,9 @@
 - **视图与回顾**：今日、计划、全部、已完成、日历区间、每日简报
 - **专注与习惯**：番茄钟会话、习惯打卡与连续统计
 - **本地可靠存储**：串行写入队列 + 临时文件原子 rename + `.bak` 备份回退；日期使用 `YYYY-MM-DD` 字符串避免时区漂移
-- **Cordis 集成**：以 `ctx.ticktick` 暴露服务，通过 `ticktick/*` 进程内事件与其他插件协作；提醒定时器与工具注册随插件 fiber 卸载自动撤销
+- **Cordis 集成**：以 `ctx.taskflow` 暴露服务，通过 `taskflow/*` 进程内事件与其他插件协作；提醒定时器与工具注册随插件 fiber 卸载自动撤销
 
-**隐私说明**：所有数据仅保存在本机 JSON 文件中（默认 `$DSH_HOME/ticktick` 或 `~/.dsh/ticktick`），插件不发起网络请求、不收集遥测、不需要账号或 API Key。
+**隐私说明**：所有数据仅保存在本机 JSON 文件中（默认 `$DSH_HOME/taskflow` 或 `~/.dsh/taskflow`），插件不发起网络请求、不收集遥测、不需要账号或 API Key。
 
 ## 安装
 
@@ -26,7 +26,7 @@ npm run build
 
 # 以 link 方式挂载到 DSH 并重启
 dsh plugin --profile web add link:<本仓库绝对路径>
-dsh web --dump-config   # 确认 dsh-ticktick 出现在组合树中
+dsh web --dump-config   # 确认 dsh-taskflow 出现在组合树中
 ```
 
 ## 配置
@@ -35,7 +35,7 @@ dsh web --dump-config   # 确认 dsh-ticktick 出现在组合树中
 
 | 字段 | 默认值 | 说明 |
 |---|---|---|
-| `dataDir` | `$DSH_HOME/ticktick` 或 `~/.dsh/ticktick` | 本地数据目录 |
+| `dataDir` | `$DSH_HOME/taskflow` 或 `~/.dsh/taskflow` | 本地数据目录 |
 | `timezone` | `Asia/Shanghai` | 用于「今天/明天」与提醒判定的 IANA 时区 |
 | `defaultProjectId` | `inbox` | 默认清单 |
 | `reminderLeadMinutes` | `15` | 自然语言含「提醒我」时的默认提前分钟数 |
@@ -48,17 +48,17 @@ dsh web --dump-config   # 确认 dsh-ticktick 出现在组合树中
 
 | 工具 | 用途 |
 |---|---|
-| `ticktick_quick_add` | 中文自然语言快速收集 |
-| `ticktick_task_create` / `update` / `complete` / `delete` / `query` | 任务增删改查与筛选 |
-| `ticktick_today` | 今日视图（逾期 / 今天 / 计划） |
-| `ticktick_calendar` | 日历区间视图 |
-| `ticktick_project_manage` | 清单管理 |
-| `ticktick_subtask_manage` | 子任务管理 |
-| `ticktick_focus` | 番茄专注会话 |
-| `ticktick_habit` | 习惯与打卡 |
-| `ticktick_briefing` | 每日回顾简报 |
+| `taskflow_quick_add` | 中文自然语言快速收集 |
+| `taskflow_task_create` / `update` / `complete` / `delete` / `query` | 任务增删改查与筛选 |
+| `taskflow_today` | 今日视图（逾期 / 今天 / 计划） |
+| `taskflow_calendar` | 日历区间视图 |
+| `taskflow_project_manage` | 清单管理 |
+| `taskflow_subtask_manage` | 子任务管理 |
+| `taskflow_focus` | 番茄专注会话 |
+| `taskflow_habit` | 习惯与打卡 |
+| `taskflow_briefing` | 每日回顾简报 |
 
-事件：`ticktick/task-created`、`ticktick/task-updated`、`ticktick/task-completed`、`ticktick/project-created`、`ticktick/reminder-due`、`ticktick/focus-started`、`ticktick/focus-finished`、`ticktick/habit-checkin`、`ticktick/briefing-ready`。
+事件：`taskflow/task-created`、`taskflow/task-updated`、`taskflow/task-completed`、`taskflow/project-created`、`taskflow/reminder-due`、`taskflow/focus-started`、`taskflow/focus-finished`、`taskflow/habit-checkin`、`taskflow/briefing-ready`。
 
 ## 开发
 

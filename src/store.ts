@@ -16,15 +16,15 @@ import {
   type Project,
   type RecurrenceRule,
   type Task,
-  type TickTickDatabase,
+  type TaskFlowDatabase,
 } from './model.js'
 import { matchesOccurrence, nextOccurrence, normalizeRule } from './recurrence.js'
 import { parseQuickAdd, type QuickAddParse } from './quickadd.js'
 
-export class TickTickError extends Error {
+export class TaskFlowError extends Error {
   constructor(message: string, readonly code: string) {
     super(message)
-    this.name = 'TickTickError'
+    this.name = 'TaskFlowError'
   }
 }
 
@@ -94,20 +94,20 @@ function wallMinutes(date: string, time: string): number {
 
 function assertDate(date?: string): void {
   if (date !== undefined && !isValidDate(date)) {
-    throw new TickTickError(`日期格式应为 YYYY-MM-DD：${date}`, 'INVALID_DATE')
+    throw new TaskFlowError(`日期格式应为 YYYY-MM-DD：${date}`, 'INVALID_DATE')
   }
 }
 
 function assertTime(time?: string): void {
   if (time !== undefined && !isValidTime(time)) {
-    throw new TickTickError(`时间格式应为 HH:mm：${time}`, 'INVALID_TIME')
+    throw new TaskFlowError(`时间格式应为 HH:mm：${time}`, 'INVALID_TIME')
   }
 }
 
 function cleanTitle(title: string): string {
   const value = (title ?? '').trim()
-  if (!value) throw new TickTickError('任务标题不能为空', 'EMPTY_TITLE')
-  if (value.length > 500) throw new TickTickError('任务标题不能超过 500 字', 'TITLE_TOO_LONG')
+  if (!value) throw new TaskFlowError('任务标题不能为空', 'EMPTY_TITLE')
+  if (value.length > 500) throw new TaskFlowError('任务标题不能超过 500 字', 'TITLE_TOO_LONG')
   return value
 }
 
@@ -126,14 +126,14 @@ function emitEvent(ctx: Context, event: string, payload: unknown): void {
   emitter.emit(event, payload)
 }
 
-export class TickTickService extends Service {
-  private db: TickTickDatabase | undefined
+export class TaskFlowService extends Service {
+  private db: TaskFlowDatabase | undefined
   private queue: Promise<void> = Promise.resolve()
   private readonly dataFile: string
   private readonly backupFile: string
 
   constructor(ctx: Context, private readonly config: ResolvedConfig) {
-    super(ctx, 'ticktick')
+    super(ctx, 'taskflow')
     this.dataFile = path.join(config.dataDir, 'tasks.json')
     this.backupFile = path.join(config.dataDir, 'tasks.json.bak')
   }
@@ -153,12 +153,12 @@ export class TickTickService extends Service {
     return run
   }
 
-  private async ensureLoaded(): Promise<TickTickDatabase> {
+  private async ensureLoaded(): Promise<TaskFlowDatabase> {
     if (this.db) return this.db
     await mkdir(this.config.dataDir, { recursive: true })
     try {
       const raw = await readFile(this.dataFile, 'utf8')
-      const parsed = JSON.parse(raw) as TickTickDatabase
+      const parsed = JSON.parse(raw) as TaskFlowDatabase
       if (parsed.version !== 1 || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.projects)) {
         throw new Error('unsupported database shape')
       }
@@ -170,7 +170,7 @@ export class TickTickService extends Service {
     } catch (primaryError) {
       try {
         const backup = await readFile(this.backupFile, 'utf8')
-        const parsed = JSON.parse(backup) as TickTickDatabase
+        const parsed = JSON.parse(backup) as TaskFlowDatabase
         this.db = parsed
         await this.persist()
       } catch {
@@ -200,15 +200,15 @@ export class TickTickService extends Service {
     return localDate(now, this.config.timezone)
   }
 
-  private resolveProjectId(db: TickTickDatabase, projectId?: string, projectName?: string): string {
+  private resolveProjectId(db: TaskFlowDatabase, projectId?: string, projectName?: string): string {
     if (projectName) {
       const found = db.projects.find((p) => !p.archived && p.name === projectName)
-      if (!found) throw new TickTickError(`清单不存在：${projectName}`, 'PROJECT_NOT_FOUND')
+      if (!found) throw new TaskFlowError(`清单不存在：${projectName}`, 'PROJECT_NOT_FOUND')
       return found.id
     }
     const target = projectId || this.config.defaultProjectId
     const found = db.projects.find((p) => !p.archived && p.id === target)
-    if (!found) throw new TickTickError(`清单不存在：${target}`, 'PROJECT_NOT_FOUND')
+    if (!found) throw new TaskFlowError(`清单不存在：${target}`, 'PROJECT_NOT_FOUND')
     return found.id
   }
 
@@ -216,11 +216,11 @@ export class TickTickService extends Service {
     assertDate(dueDate)
     assertTime(dueTime)
     if (dueTime && !dueDate) {
-      throw new TickTickError('设置时间时必须同时提供日期', 'MISSING_DUE_DATE')
+      throw new TaskFlowError('设置时间时必须同时提供日期', 'MISSING_DUE_DATE')
     }
   }
 
-  private buildTask(db: TickTickDatabase, input: TaskInput): Task {
+  private buildTask(db: TaskFlowDatabase, input: TaskInput): Task {
     const title = cleanTitle(input.title)
     const projectId = this.resolveProjectId(db, input.projectId, input.projectName)
     this.validateTimeFields(input.dueDate, input.dueTime)
@@ -257,9 +257,9 @@ export class TickTickService extends Service {
     }
   }
 
-  private insertTask(db: TickTickDatabase, task: Task): Task {
+  private insertTask(db: TaskFlowDatabase, task: Task): Task {
     db.tasks.push(task)
-    emitEvent(this.ctx, 'ticktick/task-created', task)
+    emitEvent(this.ctx, 'taskflow/task-created', task)
     return task
   }
 
@@ -296,7 +296,7 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const task = db.tasks.find((t) => t.id === id && t.status !== 'trashed')
-      if (!task) throw new TickTickError(`任务不存在：${id}`, 'TASK_NOT_FOUND')
+      if (!task) throw new TaskFlowError(`任务不存在：${id}`, 'TASK_NOT_FOUND')
 
       if (patch.title !== undefined) task.title = cleanTitle(patch.title)
       if (patch.description !== undefined) task.description = patch.description.slice(0, 20_000)
@@ -332,7 +332,7 @@ export class TickTickService extends Service {
       }
       task.updatedAt = Date.now()
       await this.persist()
-      emitEvent(this.ctx, 'ticktick/task-updated', task)
+      emitEvent(this.ctx, 'taskflow/task-updated', task)
       return task
     })
   }
@@ -342,7 +342,7 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const task = db.tasks.find((t) => t.id === id && t.status === 'active')
-      if (!task) throw new TickTickError(`未找到待完成任务：${id}`, 'TASK_NOT_FOUND')
+      if (!task) throw new TaskFlowError(`未找到待完成任务：${id}`, 'TASK_NOT_FOUND')
 
       task.status = 'completed'
       task.completedAt = Date.now()
@@ -371,11 +371,11 @@ export class TickTickService extends Service {
           }
           if (rule.remaining === 0) delete next.recurrence
           db.tasks.push(next)
-          emitEvent(this.ctx, 'ticktick/task-created', next)
+          emitEvent(this.ctx, 'taskflow/task-created', next)
         }
       }
       await this.persist()
-      emitEvent(this.ctx, 'ticktick/task-completed', task)
+      emitEvent(this.ctx, 'taskflow/task-completed', task)
       return { task, next }
     })
   }
@@ -384,7 +384,7 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const index = db.tasks.findIndex((t) => t.id === id)
-      if (index < 0) throw new TickTickError(`任务不存在：${id}`, 'TASK_NOT_FOUND')
+      if (index < 0) throw new TaskFlowError(`任务不存在：${id}`, 'TASK_NOT_FOUND')
       if (permanent) {
         db.tasks.splice(index, 1)
       } else {
@@ -481,7 +481,7 @@ export class TickTickService extends Service {
   async calendar(from: string, to: string): Promise<Record<string, Task[]>> {
     assertDate(from)
     assertDate(to)
-    if (from > to) throw new TickTickError('起始日期不能晚于结束日期', 'INVALID_RANGE')
+    if (from > to) throw new TaskFlowError('起始日期不能晚于结束日期', 'INVALID_RANGE')
     const items = await this.queryTasks({ from, to, limit: this.config.maxListResults })
     const result: Record<string, Task[]> = {}
     for (const task of items) {
@@ -501,11 +501,11 @@ export class TickTickService extends Service {
 
   async projectCreate(name: string, color?: string): Promise<Project> {
     const clean = name.trim()
-    if (!clean) throw new TickTickError('清单名不能为空', 'EMPTY_PROJECT_NAME')
+    if (!clean) throw new TaskFlowError('清单名不能为空', 'EMPTY_PROJECT_NAME')
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       if (db.projects.some((p) => p.name === clean && !p.archived)) {
-        throw new TickTickError(`清单已存在：${clean}`, 'PROJECT_EXISTS')
+        throw new TaskFlowError(`清单已存在：${clean}`, 'PROJECT_EXISTS')
       }
       const project: Project = {
         id: newId('list'),
@@ -518,18 +518,18 @@ export class TickTickService extends Service {
       }
       db.projects.push(project)
       await this.persist()
-      emitEvent(this.ctx, 'ticktick/project-created', project)
+      emitEvent(this.ctx, 'taskflow/project-created', project)
       return project
     })
   }
 
   async projectRename(id: string, name: string): Promise<Project> {
     const clean = name.trim().slice(0, 60)
-    if (!clean) throw new TickTickError('清单名不能为空', 'EMPTY_PROJECT_NAME')
+    if (!clean) throw new TaskFlowError('清单名不能为空', 'EMPTY_PROJECT_NAME')
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const project = db.projects.find((p) => p.id === id && !p.archived)
-      if (!project) throw new TickTickError(`清单不存在：${id}`, 'PROJECT_NOT_FOUND')
+      if (!project) throw new TaskFlowError(`清单不存在：${id}`, 'PROJECT_NOT_FOUND')
       project.name = clean
       await this.persist()
       return project
@@ -537,11 +537,11 @@ export class TickTickService extends Service {
   }
 
   async projectArchive(id: string): Promise<{ archived: boolean }> {
-    if (id === 'inbox') throw new TickTickError('收件箱不可归档', 'CANNOT_ARCHIVE_INBOX')
+    if (id === 'inbox') throw new TaskFlowError('收件箱不可归档', 'CANNOT_ARCHIVE_INBOX')
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const project = db.projects.find((p) => p.id === id && !p.archived)
-      if (!project) throw new TickTickError(`清单不存在：${id}`, 'PROJECT_NOT_FOUND')
+      if (!project) throw new TaskFlowError(`清单不存在：${id}`, 'PROJECT_NOT_FOUND')
       project.archived = true
       await this.persist()
       return { archived: true }
@@ -552,7 +552,7 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const task = db.tasks.find((t) => t.id === taskId && t.status === 'active')
-      if (!task) throw new TickTickError(`任务不存在：${taskId}`, 'TASK_NOT_FOUND')
+      if (!task) throw new TaskFlowError(`任务不存在：${taskId}`, 'TASK_NOT_FOUND')
       task.subtasks.push({ id: newId('st'), title: cleanTitle(title), completed: false })
       task.updatedAt = Date.now()
       await this.persist()
@@ -564,9 +564,9 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const task = db.tasks.find((t) => t.id === taskId && t.status === 'active')
-      if (!task) throw new TickTickError(`任务不存在：${taskId}`, 'TASK_NOT_FOUND')
+      if (!task) throw new TaskFlowError(`任务不存在：${taskId}`, 'TASK_NOT_FOUND')
       const sub = task.subtasks.find((s) => s.id === subtaskId)
-      if (!sub) throw new TickTickError(`子任务不存在：${subtaskId}`, 'SUBTASK_NOT_FOUND')
+      if (!sub) throw new TaskFlowError(`子任务不存在：${subtaskId}`, 'SUBTASK_NOT_FOUND')
       sub.completed = done ?? !sub.completed
       task.updatedAt = Date.now()
       await this.persist()
@@ -578,9 +578,9 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const task = db.tasks.find((t) => t.id === taskId && t.status === 'active')
-      if (!task) throw new TickTickError(`任务不存在：${taskId}`, 'TASK_NOT_FOUND')
+      if (!task) throw new TaskFlowError(`任务不存在：${taskId}`, 'TASK_NOT_FOUND')
       const index = task.subtasks.findIndex((s) => s.id === subtaskId)
-      if (index < 0) throw new TickTickError(`子任务不存在：${subtaskId}`, 'SUBTASK_NOT_FOUND')
+      if (index < 0) throw new TaskFlowError(`子任务不存在：${subtaskId}`, 'SUBTASK_NOT_FOUND')
       task.subtasks.splice(index, 1)
       task.updatedAt = Date.now()
       await this.persist()
@@ -592,7 +592,7 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       if (taskId && !db.tasks.some((t) => t.id === taskId && t.status === 'active')) {
-        throw new TickTickError(`任务不存在：${taskId}`, 'TASK_NOT_FOUND')
+        throw new TaskFlowError(`任务不存在：${taskId}`, 'TASK_NOT_FOUND')
       }
       const now = Date.now()
       const open = db.focusSessions.find((s) => s.endedAt === undefined)
@@ -610,7 +610,7 @@ export class TickTickService extends Service {
       }
       db.focusSessions.push(session)
       await this.persist()
-      emitEvent(this.ctx, 'ticktick/focus-started', session)
+      emitEvent(this.ctx, 'taskflow/focus-started', session)
       return session
     })
   }
@@ -619,7 +619,7 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const session = [...db.focusSessions].reverse().find((s) => s.endedAt === undefined)
-      if (!session) throw new TickTickError('当前没有进行中的专注时段', 'NO_ACTIVE_FOCUS')
+      if (!session) throw new TaskFlowError('当前没有进行中的专注时段', 'NO_ACTIVE_FOCUS')
       const now = Date.now()
       session.endedAt = now
       session.actualMinutes = Math.max(1, Math.round((now - session.startedAt) / 60_000))
@@ -632,7 +632,7 @@ export class TickTickService extends Service {
         }
       }
       await this.persist()
-      emitEvent(this.ctx, 'ticktick/focus-finished', session)
+      emitEvent(this.ctx, 'taskflow/focus-finished', session)
       return session
     })
   }
@@ -646,7 +646,7 @@ export class TickTickService extends Service {
 
   async habitCreate(name: string, recurrence: RecurrenceRule): Promise<Habit> {
     const clean = name.trim()
-    if (!clean) throw new TickTickError('习惯名称不能为空', 'EMPTY_HABIT_NAME')
+    if (!clean) throw new TaskFlowError('习惯名称不能为空', 'EMPTY_HABIT_NAME')
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const habit: Habit = {
@@ -669,7 +669,7 @@ export class TickTickService extends Service {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       const habit = db.habits.find((h) => h.id === id && !h.archived)
-      if (!habit) throw new TickTickError(`习惯不存在：${id}`, 'HABIT_NOT_FOUND')
+      if (!habit) throw new TaskFlowError(`习惯不存在：${id}`, 'HABIT_NOT_FOUND')
       if (checked) {
         if (!habit.checkins.includes(target)) habit.checkins.push(target)
       } else {
@@ -677,7 +677,7 @@ export class TickTickService extends Service {
       }
       habit.checkins.sort()
       await this.persist()
-      emitEvent(this.ctx, 'ticktick/habit-checkin', { habit, date: target, checked })
+      emitEvent(this.ctx, 'taskflow/habit-checkin', { habit, date: target, checked })
       return habit
     })
   }
@@ -756,7 +756,7 @@ export class TickTickService extends Service {
   }
 
   /** 供未来 UI 半侧通过 RPC 调用的统一快照 */
-  async snapshot(): Promise<{ db: TickTickDatabase; today: string }> {
+  async snapshot(): Promise<{ db: TaskFlowDatabase; today: string }> {
     return this.enqueue(async () => {
       const db = await this.ensureLoaded()
       return { db, today: this.today() }

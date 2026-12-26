@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-/** 滴答清单优先级：0 无 / 1 低 / 2 中 / 3 高 */
+/** 优先级：0 无 / 1 低 / 2 中 / 3 高 */
 export type Priority = 0 | 1 | 2 | 3
 export type TaskStatus = 'active' | 'completed' | 'trashed'
 export type RecurrenceFreq = 'daily' | 'weekly' | 'monthly' | 'yearly'
@@ -78,7 +78,7 @@ export interface FocusSession {
   interrupted: boolean
 }
 
-export interface TickTickDatabase {
+export interface TaskFlowDatabase {
   version: 1
   tasks: Task[]
   projects: Project[]
@@ -91,7 +91,7 @@ export function newId(prefix: string): string {
   return `${prefix}_${randomUUID().slice(0, 12)}`
 }
 
-export function createDatabase(now = Date.now()): TickTickDatabase {
+export function createDatabase(now = Date.now()): TaskFlowDatabase {
   return {
     version: 1,
     tasks: [],

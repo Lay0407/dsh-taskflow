@@ -7,7 +7,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { parseQuickAdd } from '../lib/quickadd.js'
 import { nextOccurrence, matchesOccurrence } from '../lib/recurrence.js'
 import { addDays, localDate } from '../lib/model.js'
-import { TickTickService } from '../lib/store.js'
+import { TaskFlowService } from '../lib/store.js'
 import { registerTools } from '../lib/tools.js'
 import { assertObjectJsonSchema } from '@deepseek-ai/dsh-tools'
 
@@ -43,7 +43,7 @@ test('重复规则：每周指定星期与月末', () => {
 })
 
 test('服务层：CRUD、重复续期、提醒、番茄、习惯与持久化', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'dsh-ticktick-test-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'dsh-taskflow-test-'))
   const config = {
     dataDir: dir,
     timezone: tz,
@@ -55,11 +55,11 @@ test('服务层：CRUD、重复续期、提醒、番茄、习惯与持久化', a
     enableReminderTimer: false,
   }
   const ctx = new Context()
-  const svc = new TickTickService(ctx, config)
+  const svc = new TaskFlowService(ctx, config)
   try {
     const events = []
-    ctx.on('ticktick/task-created', (t) => events.push(`created:${t.title}`))
-    ctx.on('ticktick/task-completed', (t) => events.push(`completed:${t.title}`))
+    ctx.on('taskflow/task-created', (t) => events.push(`created:${t.title}`))
+    ctx.on('taskflow/task-completed', (t) => events.push(`completed:${t.title}`))
 
     const { task, parsed } = await svc.quickAdd('明天下午3点 高优先级 交周报 #工作 提醒我')
     assert.equal(task.dueDate, '2026-12-27')
@@ -114,9 +114,9 @@ test('服务层：CRUD、重复续期、提醒、番茄、习惯与持久化', a
 })
 
 test('全部 13 个工具定义符合 DSH schema 契约', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'dsh-ticktick-tools-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'dsh-taskflow-tools-'))
   const ctx = new Context()
-  const svc = new TickTickService(ctx, {
+  const svc = new TaskFlowService(ctx, {
     dataDir: dir, timezone: tz, defaultProjectId: 'inbox',
     reminderLeadMinutes: 15, pomodoroMinutes: 25, autoBriefing: false,
     maxListResults: 50, enableReminderTimer: false,
@@ -127,7 +127,7 @@ test('全部 13 个工具定义符合 DSH schema 契约', async () => {
     registerTools(fakeCtx, svc, svc.config)
     assert.equal(defs.length, 13)
     for (const def of defs) {
-      assert.match(def.name, /^ticktick_[a-z_]+$/)
+      assert.match(def.name, /^taskflow_[a-z_]+$/)
       assert.ok(def.description)
       assertObjectJsonSchema(def.parameters)
       assert.ok(def.output && typeof def.output.schema === 'object')

@@ -3,7 +3,7 @@ import { defineTool, type JsonValue, type ParameterPropertySpec } from '@deepsee
 import type { ResolvedConfig } from './config.js'
 import { formatBriefing, formatTask, formatTaskList, presentationMeta, textBlock } from './formatting.js'
 import type { Priority, RecurrenceRule, Task } from './model.js'
-import { TickTickService, type TaskFilter, type TaskInput } from './store.js'
+import { TaskFlowService, type TaskFilter, type TaskInput } from './store.js'
 
 type ToolEnvelope = {
   kind: string
@@ -125,11 +125,11 @@ function toFilter(args: {
   }
 }
 
-/** 注册滴答清单风格的全部 Agent 工具；注册随插件 fiber 卸载自动撤销 */
-export function registerTools(ctx: Context, service: TickTickService, config: ResolvedConfig): void {
-  // 1. 自然语言快速收集（滴答清单的核心入口）
+/** 注册全部 Agent 工具；注册随插件 fiber 卸载自动撤销 */
+export function registerTools(ctx: Context, service: TaskFlowService, config: ResolvedConfig): void {
+  // 1. 自然语言快速收集
   ctx.tools.register(defineTool({
-    name: 'ticktick_quick_add',
+    name: 'taskflow_quick_add',
     description: '用一句自然语言快速创建任务，自动解析日期、时间、优先级(!1~!3)、标签(#标签)、清单(@清单名)、重复规则、提醒与番茄数。例如："明天下午3点 高优先级 交周报 #工作 @工作 提醒我"',
     parameters: {
       text: { type: 'string', required: true, description: '用户的原始自然语言描述' },
@@ -149,7 +149,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 2. 结构化创建
   ctx.tools.register(defineTool({
-    name: 'ticktick_task_create',
+    name: 'taskflow_task_create',
     description: '按明确字段创建一个任务，适合已经确认标题、时间、清单等信息的场景',
     parameters: {
       title: { type: 'string', required: true, description: '任务标题' },
@@ -176,7 +176,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 3. 更新任务
   ctx.tools.register(defineTool({
-    name: 'ticktick_task_update',
+    name: 'taskflow_task_update',
     description: '更新已有任务的标题、日期、优先级、清单、标签、重复规则等字段；只传需要修改的字段',
     parameters: {
       id: { type: 'string', required: true, description: '任务 ID' },
@@ -204,7 +204,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 4. 完成任务（含重复任务续期）
   ctx.tools.register(defineTool({
-    name: 'ticktick_task_complete',
+    name: 'taskflow_task_complete',
     description: '勾选完成任务；若任务设有重复规则，会自动按规则生成下一次实例',
     parameters: {
       id: { type: 'string', required: true, description: '任务 ID' },
@@ -221,7 +221,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 5. 删除任务
   ctx.tools.register(defineTool({
-    name: 'ticktick_task_delete',
+    name: 'taskflow_task_delete',
     description: '将任务移入回收站，或永久删除（permanent=true）',
     parameters: {
       id: { type: 'string', required: true },
@@ -237,7 +237,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 6. 查询任务
   ctx.tools.register(defineTool({
-    name: 'ticktick_task_query',
+    name: 'taskflow_task_query',
     description: '按视图、清单、标签、优先级、关键词或日期区间筛选任务',
     parameters: {
       view: { type: 'string', enum: ['inbox', 'today', 'upcoming', 'all', 'completed', 'trash'] },
@@ -261,8 +261,8 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 7. 今日视图
   ctx.tools.register(defineTool({
-    name: 'ticktick_today',
-    description: '查看今日视图：逾期任务、今日到期任务与计划中任务（对应滴答清单「今天」）',
+    name: 'taskflow_today',
+    description: '查看今日视图：逾期任务、今日到期任务与计划中任务',
     parameters: {},
     output,
     async execute(_args, exec) {
@@ -280,7 +280,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 8. 日历视图
   ctx.tools.register(defineTool({
-    name: 'ticktick_calendar',
+    name: 'taskflow_calendar',
     description: '按日期区间聚合到期任务，用于周/月排期',
     parameters: {
       from: { type: 'string', required: true, description: '起始日期 YYYY-MM-DD' },
@@ -300,7 +300,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 9. 清单管理
   ctx.tools.register(defineTool({
-    name: 'ticktick_project_manage',
+    name: 'taskflow_project_manage',
     description: '列出、新建、重命名或归档清单（项目）；收件箱不可归档',
     parameters: {
       action: { type: 'string', required: true, enum: ['list', 'create', 'rename', 'archive'] },
@@ -343,7 +343,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 10. 子任务管理
   ctx.tools.register(defineTool({
-    name: 'ticktick_subtask_manage',
+    name: 'taskflow_subtask_manage',
     description: '为任务添加、勾选或移除子任务',
     parameters: {
       taskId: { type: 'string', required: true },
@@ -374,7 +374,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 11. 番茄专注
   ctx.tools.register(defineTool({
-    name: 'ticktick_focus',
+    name: 'taskflow_focus',
     description: '开始/结束/取消番茄专注时段，或查看专注记录；完成后自动累加关联任务的番茄数',
     parameters: {
       action: { type: 'string', required: true, enum: ['start', 'finish', 'cancel', 'list'] },
@@ -413,7 +413,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 12. 习惯打卡
   ctx.tools.register(defineTool({
-    name: 'ticktick_habit',
+    name: 'taskflow_habit',
     description: '创建习惯、今日打卡/取消打卡，或查看习惯列表',
     parameters: {
       action: { type: 'string', required: true, enum: ['create', 'checkin', 'uncheckin', 'list'] },
@@ -456,7 +456,7 @@ export function registerTools(ctx: Context, service: TickTickService, config: Re
 
   // 13. 今日简报与统计
   ctx.tools.register(defineTool({
-    name: 'ticktick_briefing',
+    name: 'taskflow_briefing',
     description: '获取今日待办简报与统计（逾期、今日到期、已完成、专注时长、习惯打卡），适合会话开场或每日回顾',
     parameters: {},
     output,

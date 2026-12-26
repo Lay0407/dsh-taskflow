@@ -1,4 +1,4 @@
-/** 滴答清单优先级：0 无 / 1 低 / 2 中 / 3 高 */
+/** 优先级：0 无 / 1 低 / 2 中 / 3 高 */
 export type Priority = 0 | 1 | 2 | 3;
 export type TaskStatus = 'active' | 'completed' | 'trashed';
 export type RecurrenceFreq = 'daily' | 'weekly' | 'monthly' | 'yearly';
@@ -69,7 +69,7 @@ export interface FocusSession {
     actualMinutes?: number;
     interrupted: boolean;
 }
-export interface TickTickDatabase {
+export interface TaskFlowDatabase {
     version: 1;
     tasks: Task[];
     projects: Project[];
@@ -78,7 +78,7 @@ export interface TickTickDatabase {
     updatedAt: number;
 }
 export declare function newId(prefix: string): string;
-export declare function createDatabase(now?: number): TickTickDatabase;
+export declare function createDatabase(now?: number): TaskFlowDatabase;
 /** 按指定时区取本地日期 YYYY-MM-DD */
 export declare function localDate(now: number, timeZone?: string): string;
 export declare function isValidDate(value: string): boolean;

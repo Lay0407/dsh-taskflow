@@ -193,7 +193,7 @@ function parseRecurrence(text: string): { rule?: RecurrenceRule; rest: string; l
   return { rule, rest, label }
 }
 
-/** 滴答清单风格的中文自然语言快速解析 */
+/** 中文自然语言快速解析 */
 export function parseQuickAdd(
   input: string,
   now = Date.now(),

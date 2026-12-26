@@ -1,6 +1,6 @@
 - insert:
-    - id: dsh-ticktick
-      name: 'dsh-ticktick'
+    - id: dsh-taskflow
+      name: 'dsh-taskflow'
       config:
         timezone: 'Asia/Shanghai'
         reminderLeadMinutes: 15
