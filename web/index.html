@@ -3,214 +3,292 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TaskFlow · 待办清单</title>
+<title>TaskFlow</title>
 <style>
+  /* DSH-aligned tokens: neutral-bluish scale, hairline borders, single blue accent */
   :root {
-    --bg: #f4f6fa;
-    --surface: #ffffff;
-    --surface-2: #f8fafc;
-    --border: #e6eaf1;
-    --text: #1f2937;
-    --muted: #8792a5;
-    --primary: #2b7de9;
-    --primary-soft: #eaf2ff;
-    --danger: #ef4444;
-    --warn: #f59e0b;
-    --low: #3b82f6;
-    --ok: #10b981;
-    --shadow: 0 2px 10px rgba(23, 43, 77, .05);
-    --radius: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --bg: #ffffff;
+    --sidebar: #f9fafb;
+    --layer-1: #f4f6f9;
+    --layer-2: #ebedf2;
+    --border: #e5e7eb;
+    --border-strong: #d4d8df;
+    --text: #1b1e24;
+    --text-2: #5b6472;
+    --text-3: #8b94a3;
+    --accent: #4176e6;
+    --accent-soft: #eef3ff;
+    --danger: #d64545;
+    --warn: #c4861f;
+    --ok: #2a9d6b;
+    --p1: #5b8def;
+    --p2: #d49b2a;
+    --p3: #d64545;
+    --toast-bg: #1b1e24;
+    --toast-text: #ffffff;
   }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #151517;
+      --sidebar: #151517;
+      --layer-1: #232324;
+      --layer-2: #2c2c2e;
+      --border: #333437;
+      --border-strong: #45474a;
+      --text: #ececf1;
+      --text-2: #a1a2a8;
+      --text-3: #71727a;
+      --accent: #6b9bff;
+      --accent-soft: #1f2b45;
+      --danger: #e56464;
+      --warn: #e2a94c;
+      --ok: #4dbb88;
+      --p1: #6b9bff;
+      --p2: #e2a94c;
+      --p3: #e56464;
+      --toast-bg: #2c2c2e;
+      --toast-text: #ececf1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #151517;
+    --sidebar: #151517;
+    --layer-1: #232324;
+    --layer-2: #2c2c2e;
+    --border: #333437;
+    --border-strong: #45474a;
+    --text: #ececf1;
+    --text-2: #a1a2a8;
+    --text-3: #71727a;
+    --accent: #6b9bff;
+    --accent-soft: #1f2b45;
+    --danger: #e56464;
+    --warn: #e2a94c;
+    --ok: #4dbb88;
+    --p1: #6b9bff;
+    --p2: #e2a94c;
+    --p3: #e56464;
+    --toast-bg: #2c2c2e;
+    --toast-text: #ececf1;
+  }
+
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg); color: var(--text); height: 100vh; overflow: hidden;
+    margin: 0; font: 14px/24px var(--font); color: var(--text); background: var(--bg);
+    -webkit-font-smoothing: antialiased; overflow: hidden;
   }
   button, input, textarea, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
+  svg { display: block; }
+  ::selection { background: var(--accent-soft); }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
   .app { display: flex; height: 100vh; }
 
   /* Sidebar */
   .sidebar {
-    width: 246px; flex: 0 0 246px; background: var(--surface); border-right: 1px solid var(--border);
-    display: flex; flex-direction: column; padding: 20px 12px 14px; overflow-y: auto;
+    width: 210px; flex: 0 0 210px; background: var(--sidebar);
+    border-right: 0.5px solid var(--border); display: flex; flex-direction: column;
+    padding: 12px 8px; overflow-y: auto;
   }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 18px; }
+  .brand { display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 8px 0 8px; }
   .brand-mark {
-    width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #2b7de9, #5aa6ff);
-    color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px;
-    box-shadow: 0 3px 8px rgba(43,125,233,.25);
+    width: 22px; height: 22px; border-radius: 6px; border: 0.5px solid var(--border-strong);
+    background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+    font-size: 11px; font-weight: 700;
   }
-  .brand-name { font-size: 16px; font-weight: 700; letter-spacing: .2px; }
-  .brand-sub { font-size: 11px; color: var(--muted); }
-  .nav-group { margin-bottom: 14px; }
+  .brand-name { font-size: 14px; font-weight: 600; letter-spacing: .1px; }
+  .nav-group { margin-top: 16px; }
   .nav-title {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .6px;
-    padding: 6px 10px; text-transform: uppercase;
+    font-size: 11px; line-height: 20px; color: var(--text-3);
+    padding: 0 10px; margin-bottom: 2px;
   }
   .nav-item {
-    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-    border: 0; background: transparent; padding: 8px 10px; border-radius: 8px;
-    color: #4b5563; transition: background .15s, color .15s;
+    display: flex; align-items: center; gap: 9px; width: 100%; height: 34px;
+    text-align: left; border: 0; background: transparent; padding: 0 10px;
+    border-radius: 8px; color: var(--text-2); font-size: 13px;
   }
-  .nav-item:hover { background: var(--surface-2); }
-  .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-  .nav-icon { width: 18px; text-align: center; font-size: 14px; }
-  .nav-count { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 500; }
-  .nav-item.active .nav-count { color: var(--primary); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+  .nav-item:hover { background: var(--layer-1); color: var(--text); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .nav-icon { width: 16px; height: 16px; flex: 0 0 16px; opacity: .85; }
+  .nav-count { margin-left: auto; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .nav-item.active .nav-count { color: var(--accent); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px; margin: 0 5px; }
   .mini-btn {
-    border: 0; background: transparent; color: var(--muted); font-size: 16px; line-height: 1;
-    padding: 2px 6px; border-radius: 6px;
+    border: 0; background: transparent; color: var(--text-3); font-size: 15px; line-height: 1;
+    padding: 2px 5px; border-radius: 6px;
   }
-  .mini-btn:hover { background: var(--surface-2); color: var(--primary); }
+  .mini-btn:hover { background: var(--layer-2); color: var(--text); }
   .side-footer {
-    margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--border);
-    font-size: 11px; color: var(--muted); line-height: 1.6;
+    margin-top: auto; padding: 10px 10px 2px; border-top: 0.5px solid var(--border);
+    font-size: 11px; line-height: 18px; color: var(--text-3);
   }
+  .side-footer code { font: inherit; word-break: break-all; }
 
   /* Main */
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .topbar {
-    background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 18px 28px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    padding: 16px 28px 10px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
-  .view-title { font-size: 22px; font-weight: 700; margin: 0; }
-  .view-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .view-title { font-size: 18px; font-weight: 600; line-height: 26px; margin: 0; }
+  .view-sub { font-size: 12px; line-height: 18px; color: var(--text-3); margin-top: 1px; }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .stat { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .icon-btn {
+    border: 0; background: transparent; color: var(--text-3); border-radius: 6px;
+    padding: 4px 6px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { background: var(--layer-1); color: var(--text); }
+  .icon-btn.danger:hover { color: var(--danger); }
+
+  /* DSH-like composer */
+  .quickadd { padding: 0 28px 14px; }
+  .composer {
+    display: flex; align-items: center; gap: 8px; max-width: 880px;
+    background: var(--layer-1); border: 0.5px solid var(--border); border-radius: 12px;
+    padding: 4px 6px 4px 14px; transition: border-color .15s, background .15s;
+  }
+  .composer:focus-within { background: var(--bg); border-color: var(--accent); }
+  .composer input {
+    flex: 1; min-width: 0; height: 34px; border: 0; background: transparent; outline: none;
+    font-size: 14px; color: var(--text);
+  }
+  .composer input::placeholder { color: var(--text-3); }
   .btn {
-    border: 1px solid var(--border); background: var(--surface); border-radius: 8px;
-    padding: 6px 12px; font-size: 13px; color: #4b5563; transition: .15s;
+    height: 34px; padding: 0 12px; border: 0.5px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text-2); font-size: 13px; transition: .15s;
   }
-  .btn:hover { border-color: #c9d4e5; background: var(--surface-2); }
-  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
-  .btn-primary:hover { background: #226cd0; border-color: #226cd0; }
-  .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
-  .btn-danger:hover { background: #fee2e2; border-color: #fca5a5; }
-  .btn-sm { padding: 4px 9px; font-size: 12px; }
+  .btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent); opacity: .9; color: #fff; }
+  .btn-danger { color: var(--danger); border-color: var(--border); }
+  .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+  .btn-sm { height: 28px; padding: 0 9px; font-size: 12px; }
+  .composer .btn-primary { height: 30px; border-radius: 7px; }
+  .quickadd-hint { font-size: 11px; line-height: 18px; color: var(--text-3); padding: 6px 2px 0; }
 
-  .quickadd {
-    background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px;
-  }
-  .quickadd-row { display: flex; gap: 10px; align-items: center; }
-  .quickadd input {
-    flex: 1; border: 1px solid var(--border); background: var(--surface-2);
-    border-radius: 10px; padding: 10px 14px; outline: none; transition: .15s;
-  }
-  .quickadd input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(43,125,233,.1); }
-  .quickadd-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
-  .kbd { background: #eef1f6; border-radius: 4px; padding: 1px 5px; font-size: 10px; color: #64748b; }
-
-  .content { flex: 1; overflow-y: auto; padding: 20px 28px 40px; }
-  .section { margin-bottom: 22px; }
+  .content { flex: 1; overflow-y: auto; padding: 2px 28px 40px; }
+  .content-inner { max-width: 880px; }
+  .section { margin-bottom: 20px; }
   .section-head {
-    display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;
-    font-size: 13px; font-weight: 600; color: #4b5563;
+    display: flex; align-items: baseline; gap: 8px; height: 28px;
+    font-size: 12px; font-weight: 500; color: var(--text-2);
   }
-  .section-head .count { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .section-head .count { font-size: 11px; color: var(--text-3); font-weight: 400; }
   .section-head.overdue { color: var(--danger); }
-  .task-list { display: flex; flex-direction: column; gap: 6px; }
+
+  /* Flat task rows, hairline separators */
+  .task-list { border-top: 0.5px solid var(--border); }
   .task {
-    display: flex; align-items: center; gap: 12px; background: var(--surface);
-    border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px;
-    box-shadow: var(--shadow); transition: .15s; cursor: pointer;
+    display: flex; align-items: center; gap: 11px; padding: 8px 10px;
+    border-bottom: 0.5px solid var(--border); border-radius: 6px; cursor: pointer;
+    transition: background .12s;
   }
-  .task:hover { border-color: #cad7ea; transform: translateY(-1px); }
-  .task.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(43,125,233,.1); }
-  .task.done .task-title { text-decoration: line-through; color: var(--muted); }
+  .task:hover { background: var(--layer-1); }
+  .task.selected { background: var(--accent-soft); }
+  .task.done .task-title { text-decoration: line-through; color: var(--text-3); }
   .check {
-    width: 19px; height: 19px; border-radius: 50%; border: 2px solid #b8c4d6;
-    flex: 0 0 19px; display: grid; place-items: center; color: #fff; font-size: 11px;
-    transition: .15s; padding: 0; background: transparent;
+    width: 17px; height: 17px; border-radius: 50%; border: 1.2px solid var(--border-strong);
+    flex: 0 0 17px; display: grid; place-items: center; color: #fff; font-size: 10px;
+    padding: 0; background: transparent;
   }
-  .check:hover { border-color: var(--primary); }
-  .check.p1 { border-color: var(--low); }
-  .check.p2 { border-color: var(--warn); }
-  .check.p3 { border-color: var(--danger); }
+  .check:hover { border-color: var(--accent); }
+  .check.p1 { border-color: var(--p1); }
+  .check.p2 { border-color: var(--p2); }
+  .check.p3 { border-color: var(--p3); }
   .check.checked { background: var(--ok); border-color: var(--ok); }
   .task-main { flex: 1; min-width: 0; }
-  .task-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; font-size: 11px; color: var(--muted); }
-  .chip {
-    display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px;
+  .task-title { font-size: 14px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    font-size: 11px; line-height: 16px; color: var(--text-3);
   }
-  .chip.due-soon { color: var(--warn); border-color: #fde68a; background: #fffbeb; }
-  .chip.due-over { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
-  .chip.prio-3 { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
-  .chip.prio-2 { color: #b45309; border-color: #fde68a; background: #fffbeb; }
-  .chip.prio-1 { color: var(--low); border-color: #bfdbfe; background: #eff6ff; }
-  .task-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
-  .task:hover .task-actions { opacity: 1; }
-  .icon-btn {
-    border: 0; background: transparent; color: var(--muted); border-radius: 6px;
-    padding: 4px 7px; font-size: 13px;
-  }
-  .icon-btn:hover { background: var(--surface-2); color: var(--primary); }
-  .icon-btn.danger:hover { color: var(--danger); background: #fef2f2; }
-  .empty {
-    text-align: center; padding: 54px 20px; color: var(--muted);
-    background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
-  }
-  .empty-icon { font-size: 32px; margin-bottom: 8px; opacity: .6; }
-  .empty-title { font-size: 15px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+  .task-meta .sep { opacity: .5; }
+  .task-meta .m-danger { color: var(--danger); }
+  .task-meta .m-warn { color: var(--warn); }
+  .task-actions { display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+  .task:hover .task-actions, .task.selected .task-actions { opacity: 1; }
+  .empty { padding: 52px 20px; text-align: center; color: var(--text-3); font-size: 13px; }
+  .empty-title { font-size: 14px; color: var(--text-2); margin-bottom: 2px; }
 
-  /* Habit & focus cards in main */
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px 16px; box-shadow: var(--shadow);
+  /* Compact util strip for focus & habits */
+  .strip {
+    display: flex; flex-wrap: wrap; gap: 0 28px; padding: 0 10px 12px;
+    border-bottom: 0.5px solid var(--border); margin-bottom: 16px;
   }
-  .card-head { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; }
-  .habit-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--surface-2); }
-  .habit-row:first-of-type { border-top: 0; }
+  .strip-item { display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 28px; }
+  .strip-label { color: var(--text-3); }
+  .strip-value { font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .strip-value.idle { color: var(--text-3); }
+  .link-btn {
+    border: 0; background: transparent; color: var(--accent); font-size: 12px;
+    padding: 2px 4px; border-radius: 5px;
+  }
+  .link-btn:hover { background: var(--accent-soft); }
   .habit-check {
-    border: 1px solid var(--border); background: var(--surface-2); border-radius: 7px;
-    padding: 3px 10px; font-size: 12px; color: #4b5563;
+    border: 0.5px solid var(--border); background: var(--layer-1); border-radius: 6px;
+    padding: 1px 8px; font-size: 11px; line-height: 20px; color: var(--text-2);
   }
-  .habit-check.checked { background: #ecfdf5; border-color: #a7f3d0; color: #059669; font-weight: 600; }
-  .timer { font-size: 26px; font-weight: 700; letter-spacing: 1px; font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
-  .timer.idle { color: var(--muted); }
+  .habit-check:hover { border-color: var(--accent); color: var(--accent); }
+  .habit-check.checked { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
 
   /* Detail drawer */
   .detail {
-    width: 330px; flex: 0 0 330px; background: var(--surface); border-left: 1px solid var(--border);
-    padding: 20px; overflow-y: auto; display: none;
+    width: 320px; flex: 0 0 320px; background: var(--bg);
+    border-left: 0.5px solid var(--border); padding: 18px 20px;
+    overflow-y: auto; display: none;
   }
   .detail.open { display: block; }
-  .detail-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .detail-title { font-size: 15px; font-weight: 700; }
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-  .field input, .field select, .field textarea {
-    width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
-    background: var(--surface-2); outline: none;
+  .detail-head {
+    display: flex; justify-content: space-between; align-items: center;
+    height: 34px; margin-bottom: 14px;
   }
-  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); background: #fff; }
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .subtask-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; }
-  .subtask-row input[type=checkbox] { accent-color: var(--primary); }
-  .subtask-row.done span { text-decoration: line-through; color: var(--muted); }
-  .subtask-add { display: flex; gap: 6px; margin-top: 8px; }
-  .subtask-add input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; background: var(--surface-2); }
-  .detail-actions { display: flex; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .detail-title { font-size: 14px; font-weight: 600; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 11px; line-height: 18px; color: var(--text-3); margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 34px; border: 0.5px solid var(--border); border-radius: 8px;
+    padding: 5px 10px; background: var(--layer-1); outline: none; font-size: 13px;
+  }
+  .field textarea { resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent); background: var(--bg);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .subtask-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+  .subtask-row input[type=checkbox] { accent-color: var(--accent); }
+  .subtask-row.done span { text-decoration: line-through; color: var(--text-3); }
+  .subtask-add { display: flex; gap: 6px; margin-top: 6px; }
+  .subtask-add input {
+    flex: 1; min-width: 0; height: 30px; border: 0.5px solid var(--border);
+    border-radius: 7px; padding: 4px 8px; background: var(--layer-1); font-size: 12px; outline: none;
+  }
+  .subtask-add input:focus { border-color: var(--accent); background: var(--bg); }
+  .detail-actions {
+    display: flex; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 0.5px solid var(--border);
+  }
 
   .toast {
-    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: #1f2937; color: #fff; padding: 9px 16px; border-radius: 9px; font-size: 13px;
-    opacity: 0; pointer-events: none; transition: .2s; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,.15);
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: var(--toast-bg); color: var(--toast-text); padding: 7px 14px;
+    border-radius: 8px; font-size: 12px; line-height: 18px;
+    opacity: 0; pointer-events: none; transition: .18s; z-index: 99;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .toast.err { background: #b91c1c; }
+  .toast.err { background: var(--danger); }
 
   @media (max-width: 960px) {
-    .sidebar { width: 200px; flex-basis: 200px; }
-    .detail { position: fixed; right: 0; top: 0; bottom: 0; z-index: 50; box-shadow: -4px 0 24px rgba(0,0,0,.1); }
+    .sidebar { width: 184px; flex-basis: 184px; }
+    .detail { position: fixed; right: 0; top: 0; bottom: 0; z-index: 50; border-left: 0.5px solid var(--border-strong); }
   }
   @media (max-width: 680px) {
     .sidebar { display: none; }
-    .topbar, .quickadd, .content { padding-left: 14px; padding-right: 14px; }
+    .topbar, .quickadd, .content { padding-left: 16px; padding-right: 16px; }
     .detail { width: 100%; }
   }
 </style>
@@ -219,8 +297,8 @@
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark">✓</div>
-      <div><div class="brand-name">TaskFlow</div><div class="brand-sub">本地待办面板</div></div>
+      <div class="brand-mark">T</div>
+      <div class="brand-name">TaskFlow</div>
     </div>
     <div class="nav-group">
       <div class="nav-title">视图</div>
@@ -240,17 +318,18 @@
         <div class="view-sub" id="view-sub"></div>
       </div>
       <div class="topbar-actions">
-        <span class="chip" id="stat-chip"></span>
-        <button class="btn" id="btn-refresh">刷新</button>
+        <span class="stat" id="stat-chip"></span>
+        <button class="icon-btn" id="btn-theme" title="切换浅色 / 深色"></button>
+        <button class="icon-btn" id="btn-refresh" title="刷新"></button>
       </div>
     </header>
 
     <div class="quickadd">
-      <div class="quickadd-row">
-        <input id="quick-input" placeholder="添加任务… 例如：明天下午3点 高优先级 交周报 #工作 @工作 提醒我" autocomplete="off">
+      <div class="composer">
+        <input id="quick-input" placeholder="添加任务… 例如：明天下午3点 高优先级 交周报 #工作 @工作" autocomplete="off">
         <button class="btn btn-primary" id="btn-quick">添加</button>
       </div>
-      <div class="quickadd-hint">回车快速添加 · 支持日期、时间、优先级、#标签、@清单、重复规则、提醒与番茄数</div>
+      <div class="quickadd-hint">回车添加 · 支持日期、时间、优先级、#标签、@清单、重复规则与提醒</div>
     </div>
 
     <div class="content" id="content"></div>
@@ -263,24 +342,53 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const state = {
-  view: 'today', projectId: null, selectedId: null,
-  data: null, busy: false,
+const ICON = {
+  today: '<circle cx="8" cy="8" r="3"/><path d="M8 1v1.4M8 13.6V15M1 8h1.4M13.6 8H15M3.1 3.1l1 1M11.9 11.9l1 1M12.9 3.1l-1 1M4.1 11.9l-1 1"/>',
+  planned: '<rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/>',
+  all: '<path d="M3 4h10M3 8h10M3 12h10"/>',
+  completed: '<circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.6-4"/>',
+  trash: '<path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 9h6.8l.6-9"/>',
+  sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/>',
+  moon: '<path d="M13 9.8A5.5 5.5 0 0 1 6.2 3a5.6 5.6 0 1 0 6.8 6.8Z"/>',
+  refresh: '<path d="M13 8a5 5 0 1 1-1.4-3.5M13 2.5V5h-2.5"/>',
 };
+const icon = (name) => `<svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICON[name] || ''}</svg>`;
+const ICON_BTN = {
+  theme: (name) => `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICON[name] || ''}</svg>`,
+  refresh: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICON.refresh}</svg>`,
+};
+const state = { view: 'today', projectId: null, selectedId: null, data: null, busy: false };
 const VIEWS = [
-  { id: 'today', icon: '☀', label: '今日' },
-  { id: 'planned', icon: '▦', label: '计划' },
-  { id: 'all', icon: '☰', label: '全部' },
-  { id: 'completed', icon: '✓', label: '已完成' },
-  { id: 'trash', icon: '⌫', label: '回收站' },
+  { id: 'today', label: '今日' },
+  { id: 'planned', label: '计划' },
+  { id: 'all', label: '全部' },
+  { id: 'completed', label: '已完成' },
+  { id: 'trash', label: '回收站' },
 ];
-const PRIO = { 0: '无', 1: '低', 2: '中', 3: '高' };
+const PRIO = { 0: '', 1: '低', 2: '中', 3: '高' };
 const FREQ = { daily: '每天', weekly: '每周', monthly: '每月', yearly: '每年' };
+
+function applyTheme() {
+  const saved = localStorage.getItem('taskflow-theme');
+  if (saved) document.documentElement.dataset.theme = saved;
+  const isDark = document.documentElement.dataset.theme === 'dark'
+    || (!saved && matchMedia('(prefers-color-scheme: dark)').matches);
+  $('#btn-theme').innerHTML = ICON_BTN.theme(isDark ? 'sun' : 'moon');
+}
+$('#btn-theme').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme === 'dark'
+    || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('taskflow-theme', next);
+  applyTheme();
+});
+applyTheme();
 
 function toast(msg, err = false) {
   const el = $('#toast');
   el.textContent = msg; el.className = 'toast show' + (err ? ' err' : '');
-  clearTimeout(toast._t); toast._t = setTimeout(() => el.className = 'toast', 2600);
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.className = 'toast', 2400);
 }
 async function api(path, method = 'GET', body) {
   const r = await fetch('/api' + path, {
@@ -299,15 +407,12 @@ async function run(fn) {
   finally { state.busy = false; }
 }
 async function load() {
-  try {
-    state.data = await api('/bootstrap');
-    render();
-  } catch (e) { toast('加载失败：' + e.message, true); }
+  try { state.data = await api('/bootstrap'); render(); }
+  catch (e) { toast('加载失败：' + e.message, true); }
 }
 function addDays(dateStr, n) {
-  const d = new Date(dateStr + 'T00:00:00');
-  d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0, 10);
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 function dueLabel(task, today) {
   if (!task.dueDate) return '';
@@ -315,10 +420,6 @@ function dueLabel(task, today) {
   let txt = d === today ? '今天' : d === addDays(today, 1) ? '明天' : d === addDays(today, -1) ? '昨天' : d.slice(5);
   if (task.dueTime) txt += ' ' + task.dueTime;
   return txt;
-}
-function dueClass(task, today) {
-  if (!task.dueDate) return '';
-  return task.dueDate < today ? 'due-over' : task.dueDate <= addDays(today, 1) ? 'due-soon' : '';
 }
 function projectName(id) {
   return (state.data?.projects || []).find(p => p.id === id)?.name || '收件箱';
@@ -331,9 +432,7 @@ function visibleTasks() {
   const active = tasks.filter(t => t.status === 'active');
   if (state.projectId) return active.filter(t => t.projectId === state.projectId);
   if (state.view === 'planned') return active.filter(t => t.dueDate);
-  if (state.view === 'today') {
-    return active.filter(t => !t.dueDate || t.dueDate <= today || t.startDate === today);
-  }
+  if (state.view === 'today') return active.filter(t => !t.dueDate || t.dueDate <= today || t.startDate === today);
   return active;
 }
 function groupTasks(tasks, today) {
@@ -364,81 +463,77 @@ function renderNav() {
   };
   $('#nav-views').innerHTML = VIEWS.map(v =>
     `<button class="nav-item ${state.view === v.id && !state.projectId ? 'active' : ''}" data-view="${v.id}">
-      <span class="nav-icon">${v.icon}</span><span>${v.label}</span><span class="nav-count">${counts[v.id]}</span>
+      ${icon(v.id)}<span>${v.label}</span><span class="nav-count">${counts[v.id]}</span>
     </button>`).join('');
   $('#nav-projects').innerHTML = (state.data?.projects || []).filter(p => !p.archived).map(p =>
     `<button class="nav-item ${state.projectId === p.id ? 'active' : ''}" data-project="${esc(p.id)}">
-      <span class="dot" style="background:${esc(p.color || '#2b7de9')}"></span>
+      <span class="dot" style="background:${esc(p.color || '#4176e6')}"></span>
       <span>${esc(p.name)}</span><span class="nav-count">${active.filter(t => t.projectId === p.id).length}</span>
     </button>`).join('');
-  $('#side-footer').innerHTML = `数据目录：<code>${esc(state.data?.dataDir || '')}</code><br>与 DSH 插件共享同一份数据`;
+  const footer = $('#side-footer');
+  footer.textContent = '数据仅存本地 · 与插件共享';
+  footer.title = state.data?.dataDir || '';
 }
 function renderHeader() {
   const d = state.data;
   const view = VIEWS.find(v => v.id === state.view);
-  const title = state.projectId ? projectName(state.projectId) : (view?.label || '全部');
-  $('#view-title').textContent = title;
-  $('#view-sub').textContent = `${d?.today || ''} · 时区 ${d?.timezone || ''} · ${d?.briefing?.totalActive ?? 0} 项进行中`;
+  $('#view-title').textContent = state.projectId ? projectName(state.projectId) : (view?.label || '全部');
+  $('#view-sub').textContent = `${d?.today || ''} · ${d?.timezone || ''} · ${d?.briefing?.totalActive ?? 0} 项进行中`;
   $('#stat-chip').textContent = `今日完成 ${d?.briefing?.completedToday ?? 0}`;
+  $('#btn-refresh').innerHTML = ICON_BTN.refresh;
 }
 function renderTask(t) {
   const today = state.data.today;
   const subDone = t.subtasks.filter(s => s.completed).length;
-  const chips = [];
-  if (t.priority > 0) chips.push(`<span class="chip prio-${t.priority}">${PRIO[t.priority]}优先级</span>`);
+  const parts = [];
+  if (t.priority === 3) parts.push('<span class="m-danger">高</span>');
+  else if (t.priority === 2) parts.push('<span class="m-warn">中</span>');
+  else if (t.priority === 1) parts.push('低');
   const dl = dueLabel(t, today);
-  if (dl) chips.push(`<span class="chip ${dueClass(t, today)}">⏱ ${esc(dl)}</span>`);
-  if (t.recurrence) chips.push(`<span class="chip">↻ ${FREQ[t.recurrence.freq] || t.recurrence.freq}</span>`);
-  if (t.tags.length) chips.push(...t.tags.map(tag => `<span class="chip">#${esc(tag)}</span>`));
-  if (t.projectId !== 'inbox') chips.push(`<span class="chip">@${esc(projectName(t.projectId))}</span>`);
-  if (t.subtasks.length) chips.push(`<span class="chip">☑ ${subDone}/${t.subtasks.length}</span>`);
-  if (t.completedPomodoros || t.estPomodoros) chips.push(`<span class="chip">🍅 ${t.completedPomodoros}/${t.estPomodoros}</span>`);
+  if (dl) parts.push(`<span class="${t.dueDate < today ? 'm-danger' : ''}">${esc(dl)}</span>`);
+  if (t.recurrence) parts.push(`↻ ${FREQ[t.recurrence.freq] || t.recurrence.freq}`);
+  if (t.tags.length) parts.push(...t.tags.map(tag => `#${esc(tag)}`));
+  if (t.projectId !== 'inbox') parts.push(`@${esc(projectName(t.projectId))}`);
+  if (t.subtasks.length) parts.push(`子任务 ${subDone}/${t.subtasks.length}`);
+  if (t.completedPomodoros || t.estPomodoros) parts.push(`专注 ${t.completedPomodoros}/${t.estPomodoros}`);
   const isDone = t.status === 'completed';
   const isTrash = t.status === 'trashed';
   return `<div class="task ${isDone ? 'done' : ''} ${state.selectedId === t.id ? 'selected' : ''}" data-task="${esc(t.id)}">
     <button class="check p${t.priority} ${isDone ? 'checked' : ''}" data-complete="${esc(t.id)}" title="${isDone ? '已完成' : '标记完成'}">${isDone ? '✓' : ''}</button>
     <div class="task-main">
       <div class="task-title">${esc(t.title)}</div>
-      ${chips.length ? `<div class="task-meta">${chips.join('')}</div>` : ''}
+      ${parts.length ? `<div class="task-meta">${parts.join('<span class="sep">·</span>')}</div>` : ''}
     </div>
     <div class="task-actions">
-      ${isTrash
-        ? `<button class="icon-btn danger" data-delete="${esc(t.id)}" data-permanent="1" title="彻底删除">✕</button>`
-        : `<button class="icon-btn danger" data-delete="${esc(t.id)}" title="删除">✕</button>`}
+      <button class="icon-btn danger" data-delete="${esc(t.id)}" ${isTrash ? 'data-permanent="1"' : ''} title="删除">${icon('trash')}</button>
     </div>
   </div>`;
 }
-function renderCards() {
+function renderStrip() {
   const d = state.data;
   const habits = d.habits || [];
   const activeFocus = (d.focusSessions || []).find(f => !f.endedAt);
-  const h = `
-    <div class="card">
-      <div class="card-head"><span>🍅 番茄专注</span></div>
-      <div class="timer ${activeFocus ? '' : 'idle'}" id="focus-timer">${activeFocus ? '进行中' : '未开始'}</div>
-      <div style="display:flex;gap:8px">
-        ${activeFocus
-          ? `<button class="btn btn-primary btn-sm" data-focus="finish">结束专注</button>`
-          : `<button class="btn btn-primary btn-sm" data-focus="start">开始 25 分钟</button>`}
-      </div>
+  return `<div class="strip">
+    <div class="strip-item">
+      <span class="strip-label">专注</span>
+      <span class="strip-value ${activeFocus ? '' : 'idle'}" id="focus-timer">${activeFocus ? '进行中' : '未开始'}</span>
+      <button class="link-btn" data-focus="${activeFocus ? 'finish' : 'start'}">${activeFocus ? '结束' : '开始 25 分钟'}</button>
     </div>
-    <div class="card">
-      <div class="card-head"><span>✓ 习惯打卡</span><span style="color:var(--muted);font-weight:400">${d.today}</span></div>
-      ${habits.length ? habits.map(x => `<div class="habit-row">
-        <span>${esc(x.name)}</span>
-        <button class="habit-check ${x.checkedToday ? 'checked' : ''}" data-habit="${esc(x.id)}">${x.checkedToday ? '✓ 已打卡' : '打卡'}</button>
-      </div>`).join('') : '<div style="color:var(--muted);font-size:12px">暂无习惯，可通过 Agent 对话创建</div>'}
-    </div>`;
-  return `<div class="section"><div class="cards">${h}</div></div>`;
+    <div class="strip-item">
+      <span class="strip-label">习惯</span>
+      ${habits.length ? habits.map(x =>
+        `<button class="habit-check ${x.checkedToday ? 'checked' : ''}" data-habit="${esc(x.id)}">${esc(x.name)}${x.checkedToday ? ' ✓' : ''}</button>`
+      ).join('') : '<span class="strip-value idle">暂无，可通过对话创建</span>'}
+    </div>
+  </div>`;
 }
 function renderContent() {
   const tasks = visibleTasks();
   const today = state.data.today;
-  let html = '';
-  if (state.view === 'today' && !state.projectId) html += renderCards();
+  let html = '<div class="content-inner">';
+  if (state.view === 'today' && !state.projectId) html += renderStrip();
   if (!tasks.length) {
-    html += `<div class="empty"><div class="empty-icon">📝</div><div class="empty-title">这里还没有任务</div>
-      <div>在上方输入一句话，快速添加一条待办</div></div>`;
+    html += '<div class="empty"><div class="empty-title">这里还没有任务</div><div>在上方输入一句话，快速添加一条待办</div></div>';
   } else if (state.view === 'completed' || state.view === 'trash' || state.projectId || state.view === 'planned') {
     html += `<div class="section"><div class="section-head">${state.view === 'completed' ? '已完成' : state.view === 'trash' ? '回收站' : '任务'} <span class="count">${tasks.length}</span></div>
       <div class="task-list">${tasks.map(renderTask).join('')}</div></div>`;
@@ -447,6 +542,7 @@ function renderContent() {
       `<div class="section"><div class="section-head ${g.cls}">${g.label} <span class="count">${g.list.length}</span></div>
         <div class="task-list">${g.list.map(renderTask).join('')}</div></div>`).join('');
   }
+  html += '</div>';
   $('#content').innerHTML = html;
 }
 function renderDetail() {
@@ -457,12 +553,12 @@ function renderDetail() {
   const projects = (state.data?.projects || []).filter(p => !p.archived);
   panel.innerHTML = `
     <div class="detail-head"><span class="detail-title">任务详情</span>
-      <button class="mini-btn" id="detail-close">✕</button></div>
+      <button class="icon-btn" id="detail-close">✕</button></div>
     <div class="field"><label>标题</label><input id="d-title" value="${esc(t.title)}"></div>
     <div class="field"><label>描述</label><textarea id="d-desc" rows="3">${esc(t.description || '')}</textarea></div>
     <div class="field-row">
       <div class="field"><label>优先级</label><select id="d-prio">
-        ${[0,1,2,3].map(p => `<option value="${p}" ${t.priority === p ? 'selected' : ''}>${PRIO[p]}</option>`).join('')}
+        ${[0,1,2,3].map(p => `<option value="${p}" ${t.priority === p ? 'selected' : ''}>${PRIO[p] || '无'}</option>`).join('')}
       </select></div>
       <div class="field"><label>清单</label><select id="d-proj">
         ${projects.map(p => `<option value="${esc(p.id)}" ${t.projectId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
@@ -519,10 +615,10 @@ $('#btn-refresh').addEventListener('click', load);
 async function quickAdd() {
   const input = $('#quick-input');
   const text = input.value.trim(); if (!text) return;
+  input.value = '';
   await run(async () => {
     const res = await api('/quick-add', 'POST', { text });
     toast('已添加：' + res.task.title + (res.parsed.recognized.length ? '（识别：' + res.parsed.recognized.join('、') + '）' : ''));
-    input.value = '';
   });
 }
 $('#btn-quick').addEventListener('click', quickAdd);
