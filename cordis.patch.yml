@@ -1,0 +1,9 @@
+- insert:
+    - id: dsh-ticktick
+      name: 'dsh-ticktick'
+      config:
+        timezone: 'Asia/Shanghai'
+        reminderLeadMinutes: 15
+        pomodoroMinutes: 25
+        autoBriefing: false
+        enableReminderTimer: true
