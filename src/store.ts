@@ -257,8 +257,9 @@ export class TaskFlowService extends Service {
     }
   }
 
-  private insertTask(db: TaskFlowDatabase, task: Task): Task {
+  private async insertTask(db: TaskFlowDatabase, task: Task): Promise<Task> {
     db.tasks.push(task)
+    await this.persist()
     emitEvent(this.ctx, 'taskflow/task-created', task)
     return task
   }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { request } from 'node:http'
 import { startWebUi } from '../lib/web.js'
 
 test('Web 面板：静态页面、快速添加、完成与清单接口', async () => {
@@ -42,6 +43,43 @@ test('Web 面板：静态页面、快速添加、完成与清单接口', async (
     const bad = await req('/api/nope')
     assert.equal(bad.status, 404)
     assert.equal(bad.json.ok, false)
+  } finally {
+    await ui.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('Web 面板：拒绝跨源请求与非 JSON 请求体', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'dsh-taskflow-web-sec-'))
+  const ui = await startWebUi({ port: 0, config: { dataDir: dir, timezone: 'Asia/Shanghai' } })
+  try {
+    const badOrigin = await fetch(ui.url + '/api/quick-add', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://evil.example' },
+      body: JSON.stringify({ text: '不应创建' }),
+    })
+    assert.equal(badOrigin.status, 403)
+
+    const badType = await fetch(ui.url + '/api/quick-add', {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: JSON.stringify({ text: '不应创建' }),
+    })
+    assert.equal(badType.status, 400)
+
+    const badHost = await new Promise((resolve, reject) => {
+      const url = new URL(ui.url)
+      const r = request(
+        { hostname: url.hostname, port: url.port, path: '/api/bootstrap', headers: { host: 'evil.example' } },
+        (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)) },
+      )
+      r.on('error', reject)
+      r.end()
+    })
+    assert.equal(badHost, 403)
+
+    const boot = await (await fetch(ui.url + '/api/bootstrap')).json()
+    assert.equal(boot.data.tasks.length, 0)
   } finally {
     await ui.close()
     rmSync(dir, { recursive: true, force: true })

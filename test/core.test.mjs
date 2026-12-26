@@ -139,3 +139,27 @@ test('全部 13 个工具定义符合 DSH schema 契约', async () => {
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('持久化：仅创建任务即写盘，重启后仍可读取', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'dsh-taskflow-persist-'))
+  const config = {
+    dataDir: dir, timezone: tz, defaultProjectId: 'inbox',
+    reminderLeadMinutes: 15, pomodoroMinutes: 25, autoBriefing: false,
+    maxListResults: 50, enableReminderTimer: false,
+  }
+  const make = () => new TaskFlowService(new Context(), config)
+  const svc = make()
+  try {
+    await svc.createTask({ title: '仅创建即落盘' })
+    const reopened = make()
+    try {
+      const items = await reopened.queryTasks({ keyword: '仅创建即落盘' })
+      assert.equal(items.length, 1, '创建后无需其他写操作也应能从磁盘读回')
+    } finally {
+      await reopened.dispose()
+    }
+  } finally {
+    await svc.dispose()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
