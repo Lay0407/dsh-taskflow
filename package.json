@@ -1,15 +1,19 @@
 {
   "name": "dsh-taskflow",
-  "version": "0.1.0",
-  "description": "待办清单风格的 DeepSeek Harness 插件：自然语言收集、今日视图、清单/标签/子任务、日历排期、番茄专注与习惯打卡",
+  "version": "0.2.0",
+  "description": "待办清单风格的 DeepSeek Harness 插件：自然语言收集、今日视图、清单/标签/子任务、日历排期、番茄专注与习惯打卡，附本地 Web 面板",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
+  "bin": {
+    "dsh-taskflow-ui": "./lib/ui.js"
+  },
   "exports": {
     ".": "./lib/index.js"
   },
   "files": [
     "lib",
+    "web",
     "cordis.patch.yml"
   ],
   "engines": {
@@ -27,7 +31,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "test": "npm run build && node --test test/*.test.mjs",
+    "ui": "npm run build && node lib/ui.js"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",

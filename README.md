@@ -29,6 +29,19 @@ dsh plugin --profile web add link:<本仓库绝对路径>
 dsh web --dump-config   # 确认 dsh-taskflow 出现在组合树中
 ```
 
+## 本地 Web 面板
+
+插件附一个独立的浏览器待办面板，与 DSH 插件**共享同一份 `tasks.json`**：在网页里勾选/新增的任务，Agent 对话里立即可见，反之亦然。
+
+```bash
+npm run ui
+# 打开 http://127.0.0.1:13090
+```
+
+支持选项：`--port <端口>`（默认 13090）、`--host <地址>`（默认仅 127.0.0.1）、`--data-dir <目录>`。也可安装后直接运行 `dsh-taskflow-ui`。
+
+界面包含：今日 / 计划 / 全部 / 已完成 / 回收站视图、清单筛选与新建、自然语言快速添加、任务详情编辑与子任务管理、优先级/日期/标签、习惯打卡与番茄钟。服务仅监听本机回环地址，不对外暴露。
+
 ## 配置
 
 通过 `cordis.patch.yml` 或 DSH 设置卡片配置（Schemastery schema 见 `src/config.ts`）：

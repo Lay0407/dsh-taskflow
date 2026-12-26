@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow · 待办清单</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e6eaf1;
+    --text: #1f2937;
+    --muted: #8792a5;
+    --primary: #2b7de9;
+    --primary-soft: #eaf2ff;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --low: #3b82f6;
+    --ok: #10b981;
+    --shadow: 0 2px 10px rgba(23, 43, 77, .05);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; overflow: hidden;
+  }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .app { display: flex; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 246px; flex: 0 0 246px; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 20px 12px 14px; overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 18px; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #2b7de9, #5aa6ff);
+    color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px;
+    box-shadow: 0 3px 8px rgba(43,125,233,.25);
+  }
+  .brand-name { font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .nav-group { margin-bottom: 14px; }
+  .nav-title {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .6px;
+    padding: 6px 10px; text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    border: 0; background: transparent; padding: 8px 10px; border-radius: 8px;
+    color: #4b5563; transition: background .15s, color .15s;
+  }
+  .nav-item:hover { background: var(--surface-2); }
+  .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .nav-icon { width: 18px; text-align: center; font-size: 14px; }
+  .nav-count { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 500; }
+  .nav-item.active .nav-count { color: var(--primary); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+  .mini-btn {
+    border: 0; background: transparent; color: var(--muted); font-size: 16px; line-height: 1;
+    padding: 2px 6px; border-radius: 6px;
+  }
+  .mini-btn:hover { background: var(--surface-2); color: var(--primary); }
+  .side-footer {
+    margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--muted); line-height: 1.6;
+  }
+
+  /* Main */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 18px 28px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  }
+  .view-title { font-size: 22px; font-weight: 700; margin: 0; }
+  .view-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 8px;
+    padding: 6px 12px; font-size: 13px; color: #4b5563; transition: .15s;
+  }
+  .btn:hover { border-color: #c9d4e5; background: var(--surface-2); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .btn-primary:hover { background: #226cd0; border-color: #226cd0; }
+  .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
+  .btn-danger:hover { background: #fee2e2; border-color: #fca5a5; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  .quickadd {
+    background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px;
+  }
+  .quickadd-row { display: flex; gap: 10px; align-items: center; }
+  .quickadd input {
+    flex: 1; border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 10px; padding: 10px 14px; outline: none; transition: .15s;
+  }
+  .quickadd input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(43,125,233,.1); }
+  .quickadd-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .kbd { background: #eef1f6; border-radius: 4px; padding: 1px 5px; font-size: 10px; color: #64748b; }
+
+  .content { flex: 1; overflow-y: auto; padding: 20px 28px 40px; }
+  .section { margin-bottom: 22px; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;
+    font-size: 13px; font-weight: 600; color: #4b5563;
+  }
+  .section-head .count { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .section-head.overdue { color: var(--danger); }
+  .task-list { display: flex; flex-direction: column; gap: 6px; }
+  .task {
+    display: flex; align-items: center; gap: 12px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px;
+    box-shadow: var(--shadow); transition: .15s; cursor: pointer;
+  }
+  .task:hover { border-color: #cad7ea; transform: translateY(-1px); }
+  .task.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(43,125,233,.1); }
+  .task.done .task-title { text-decoration: line-through; color: var(--muted); }
+  .check {
+    width: 19px; height: 19px; border-radius: 50%; border: 2px solid #b8c4d6;
+    flex: 0 0 19px; display: grid; place-items: center; color: #fff; font-size: 11px;
+    transition: .15s; padding: 0; background: transparent;
+  }
+  .check:hover { border-color: var(--primary); }
+  .check.p1 { border-color: var(--low); }
+  .check.p2 { border-color: var(--warn); }
+  .check.p3 { border-color: var(--danger); }
+  .check.checked { background: var(--ok); border-color: var(--ok); }
+  .task-main { flex: 1; min-width: 0; }
+  .task-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; font-size: 11px; color: var(--muted); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px;
+  }
+  .chip.due-soon { color: var(--warn); border-color: #fde68a; background: #fffbeb; }
+  .chip.due-over { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+  .chip.prio-3 { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+  .chip.prio-2 { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+  .chip.prio-1 { color: var(--low); border-color: #bfdbfe; background: #eff6ff; }
+  .task-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+  .task:hover .task-actions { opacity: 1; }
+  .icon-btn {
+    border: 0; background: transparent; color: var(--muted); border-radius: 6px;
+    padding: 4px 7px; font-size: 13px;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--primary); }
+  .icon-btn.danger:hover { color: var(--danger); background: #fef2f2; }
+  .empty {
+    text-align: center; padding: 54px 20px; color: var(--muted);
+    background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; opacity: .6; }
+  .empty-title { font-size: 15px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+
+  /* Habit & focus cards in main */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .card-head { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .habit-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--surface-2); }
+  .habit-row:first-of-type { border-top: 0; }
+  .habit-check {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 7px;
+    padding: 3px 10px; font-size: 12px; color: #4b5563;
+  }
+  .habit-check.checked { background: #ecfdf5; border-color: #a7f3d0; color: #059669; font-weight: 600; }
+  .timer { font-size: 26px; font-weight: 700; letter-spacing: 1px; font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
+  .timer.idle { color: var(--muted); }
+
+  /* Detail drawer */
+  .detail {
+    width: 330px; flex: 0 0 330px; background: var(--surface); border-left: 1px solid var(--border);
+    padding: 20px; overflow-y: auto; display: none;
+  }
+  .detail.open { display: block; }
+  .detail-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .detail-title { font-size: 15px; font-weight: 700; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    background: var(--surface-2); outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); background: #fff; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .subtask-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; }
+  .subtask-row input[type=checkbox] { accent-color: var(--primary); }
+  .subtask-row.done span { text-decoration: line-through; color: var(--muted); }
+  .subtask-add { display: flex; gap: 6px; margin-top: 8px; }
+  .subtask-add input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; background: var(--surface-2); }
+  .detail-actions { display: flex; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1f2937; color: #fff; padding: 9px 16px; border-radius: 9px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: .2s; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,.15);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { background: #b91c1c; }
+
+  @media (max-width: 960px) {
+    .sidebar { width: 200px; flex-basis: 200px; }
+    .detail { position: fixed; right: 0; top: 0; bottom: 0; z-index: 50; box-shadow: -4px 0 24px rgba(0,0,0,.1); }
+  }
+  @media (max-width: 680px) {
+    .sidebar { display: none; }
+    .topbar, .quickadd, .content { padding-left: 14px; padding-right: 14px; }
+    .detail { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">✓</div>
+      <div><div class="brand-name">TaskFlow</div><div class="brand-sub">本地待办面板</div></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">视图</div>
+      <div id="nav-views"></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">清单 <button class="mini-btn" id="btn-add-project" title="新建清单">+</button></div>
+      <div id="nav-projects"></div>
+    </div>
+    <div class="side-footer" id="side-footer">数据仅存本地</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="view-title" id="view-title">今日</h1>
+        <div class="view-sub" id="view-sub"></div>
+      </div>
+      <div class="topbar-actions">
+        <span class="chip" id="stat-chip"></span>
+        <button class="btn" id="btn-refresh">刷新</button>
+      </div>
+    </header>
+
+    <div class="quickadd">
+      <div class="quickadd-row">
+        <input id="quick-input" placeholder="添加任务… 例如：明天下午3点 高优先级 交周报 #工作 @工作 提醒我" autocomplete="off">
+        <button class="btn btn-primary" id="btn-quick">添加</button>
+      </div>
+      <div class="quickadd-hint">回车快速添加 · 支持日期、时间、优先级、#标签、@清单、重复规则、提醒与番茄数</div>
+    </div>
+
+    <div class="content" id="content"></div>
+  </main>
+
+  <aside class="detail" id="detail"></aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = {
+  view: 'today', projectId: null, selectedId: null,
+  data: null, busy: false,
+};
+const VIEWS = [
+  { id: 'today', icon: '☀', label: '今日' },
+  { id: 'planned', icon: '▦', label: '计划' },
+  { id: 'all', icon: '☰', label: '全部' },
+  { id: 'completed', icon: '✓', label: '已完成' },
+  { id: 'trash', icon: '⌫', label: '回收站' },
+];
+const PRIO = { 0: '无', 1: '低', 2: '中', 3: '高' };
+const FREQ = { daily: '每天', weekly: '每周', monthly: '每月', yearly: '每年' };
+
+function toast(msg, err = false) {
+  const el = $('#toast');
+  el.textContent = msg; el.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.className = 'toast', 2600);
+}
+async function api(path, method = 'GET', body) {
+  const r = await fetch('/api' + path, {
+    method, headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || '请求失败');
+  return j.data;
+}
+async function run(fn) {
+  if (state.busy) return;
+  state.busy = true;
+  try { await fn(); await load(); }
+  catch (e) { toast(e.message, true); }
+  finally { state.busy = false; }
+}
+async function load() {
+  try {
+    state.data = await api('/bootstrap');
+    render();
+  } catch (e) { toast('加载失败：' + e.message, true); }
+}
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function dueLabel(task, today) {
+  if (!task.dueDate) return '';
+  const d = task.dueDate;
+  let txt = d === today ? '今天' : d === addDays(today, 1) ? '明天' : d === addDays(today, -1) ? '昨天' : d.slice(5);
+  if (task.dueTime) txt += ' ' + task.dueTime;
+  return txt;
+}
+function dueClass(task, today) {
+  if (!task.dueDate) return '';
+  return task.dueDate < today ? 'due-over' : task.dueDate <= addDays(today, 1) ? 'due-soon' : '';
+}
+function projectName(id) {
+  return (state.data?.projects || []).find(p => p.id === id)?.name || '收件箱';
+}
+function visibleTasks() {
+  const tasks = state.data?.tasks || [];
+  const today = state.data?.today;
+  if (state.view === 'completed') return tasks.filter(t => t.status === 'completed');
+  if (state.view === 'trash') return tasks.filter(t => t.status === 'trashed');
+  const active = tasks.filter(t => t.status === 'active');
+  if (state.projectId) return active.filter(t => t.projectId === state.projectId);
+  if (state.view === 'planned') return active.filter(t => t.dueDate);
+  if (state.view === 'today') {
+    return active.filter(t => !t.dueDate || t.dueDate <= today || t.startDate === today);
+  }
+  return active;
+}
+function groupTasks(tasks, today) {
+  const groups = [];
+  const buckets = [
+    { key: 'overdue', label: '逾期', cls: 'overdue', test: t => t.dueDate && t.dueDate < today },
+    { key: 'today', label: '今天', cls: '', test: t => t.dueDate === today },
+    { key: 'tomorrow', label: '明天', cls: '', test: t => t.dueDate === addDays(today, 1) },
+    { key: 'upcoming', label: '之后', cls: '', test: t => t.dueDate && t.dueDate > addDays(today, 1) },
+    { key: 'none', label: '无日期', cls: '', test: t => !t.dueDate },
+  ];
+  for (const b of buckets) {
+    const list = tasks.filter(b.test);
+    if (list.length) groups.push({ label: b.label, cls: b.cls, list });
+  }
+  return groups;
+}
+function renderNav() {
+  const tasks = state.data?.tasks || [];
+  const active = tasks.filter(t => t.status === 'active');
+  const today = state.data?.today;
+  const counts = {
+    today: active.filter(t => !t.dueDate || t.dueDate <= today || t.startDate === today).length,
+    planned: active.filter(t => t.dueDate).length,
+    all: active.length,
+    completed: tasks.filter(t => t.status === 'completed').length,
+    trash: tasks.filter(t => t.status === 'trashed').length,
+  };
+  $('#nav-views').innerHTML = VIEWS.map(v =>
+    `<button class="nav-item ${state.view === v.id && !state.projectId ? 'active' : ''}" data-view="${v.id}">
+      <span class="nav-icon">${v.icon}</span><span>${v.label}</span><span class="nav-count">${counts[v.id]}</span>
+    </button>`).join('');
+  $('#nav-projects').innerHTML = (state.data?.projects || []).filter(p => !p.archived).map(p =>
+    `<button class="nav-item ${state.projectId === p.id ? 'active' : ''}" data-project="${esc(p.id)}">
+      <span class="dot" style="background:${esc(p.color || '#2b7de9')}"></span>
+      <span>${esc(p.name)}</span><span class="nav-count">${active.filter(t => t.projectId === p.id).length}</span>
+    </button>`).join('');
+  $('#side-footer').innerHTML = `数据目录：<code>${esc(state.data?.dataDir || '')}</code><br>与 DSH 插件共享同一份数据`;
+}
+function renderHeader() {
+  const d = state.data;
+  const view = VIEWS.find(v => v.id === state.view);
+  const title = state.projectId ? projectName(state.projectId) : (view?.label || '全部');
+  $('#view-title').textContent = title;
+  $('#view-sub').textContent = `${d?.today || ''} · 时区 ${d?.timezone || ''} · ${d?.briefing?.totalActive ?? 0} 项进行中`;
+  $('#stat-chip').textContent = `今日完成 ${d?.briefing?.completedToday ?? 0}`;
+}
+function renderTask(t) {
+  const today = state.data.today;
+  const subDone = t.subtasks.filter(s => s.completed).length;
+  const chips = [];
+  if (t.priority > 0) chips.push(`<span class="chip prio-${t.priority}">${PRIO[t.priority]}优先级</span>`);
+  const dl = dueLabel(t, today);
+  if (dl) chips.push(`<span class="chip ${dueClass(t, today)}">⏱ ${esc(dl)}</span>`);
+  if (t.recurrence) chips.push(`<span class="chip">↻ ${FREQ[t.recurrence.freq] || t.recurrence.freq}</span>`);
+  if (t.tags.length) chips.push(...t.tags.map(tag => `<span class="chip">#${esc(tag)}</span>`));
+  if (t.projectId !== 'inbox') chips.push(`<span class="chip">@${esc(projectName(t.projectId))}</span>`);
+  if (t.subtasks.length) chips.push(`<span class="chip">☑ ${subDone}/${t.subtasks.length}</span>`);
+  if (t.completedPomodoros || t.estPomodoros) chips.push(`<span class="chip">🍅 ${t.completedPomodoros}/${t.estPomodoros}</span>`);
+  const isDone = t.status === 'completed';
+  const isTrash = t.status === 'trashed';
+  return `<div class="task ${isDone ? 'done' : ''} ${state.selectedId === t.id ? 'selected' : ''}" data-task="${esc(t.id)}">
+    <button class="check p${t.priority} ${isDone ? 'checked' : ''}" data-complete="${esc(t.id)}" title="${isDone ? '已完成' : '标记完成'}">${isDone ? '✓' : ''}</button>
+    <div class="task-main">
+      <div class="task-title">${esc(t.title)}</div>
+      ${chips.length ? `<div class="task-meta">${chips.join('')}</div>` : ''}
+    </div>
+    <div class="task-actions">
+      ${isTrash
+        ? `<button class="icon-btn danger" data-delete="${esc(t.id)}" data-permanent="1" title="彻底删除">✕</button>`
+        : `<button class="icon-btn danger" data-delete="${esc(t.id)}" title="删除">✕</button>`}
+    </div>
+  </div>`;
+}
+function renderCards() {
+  const d = state.data;
+  const habits = d.habits || [];
+  const activeFocus = (d.focusSessions || []).find(f => !f.endedAt);
+  const h = `
+    <div class="card">
+      <div class="card-head"><span>🍅 番茄专注</span></div>
+      <div class="timer ${activeFocus ? '' : 'idle'}" id="focus-timer">${activeFocus ? '进行中' : '未开始'}</div>
+      <div style="display:flex;gap:8px">
+        ${activeFocus
+          ? `<button class="btn btn-primary btn-sm" data-focus="finish">结束专注</button>`
+          : `<button class="btn btn-primary btn-sm" data-focus="start">开始 25 分钟</button>`}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span>✓ 习惯打卡</span><span style="color:var(--muted);font-weight:400">${d.today}</span></div>
+      ${habits.length ? habits.map(x => `<div class="habit-row">
+        <span>${esc(x.name)}</span>
+        <button class="habit-check ${x.checkedToday ? 'checked' : ''}" data-habit="${esc(x.id)}">${x.checkedToday ? '✓ 已打卡' : '打卡'}</button>
+      </div>`).join('') : '<div style="color:var(--muted);font-size:12px">暂无习惯，可通过 Agent 对话创建</div>'}
+    </div>`;
+  return `<div class="section"><div class="cards">${h}</div></div>`;
+}
+function renderContent() {
+  const tasks = visibleTasks();
+  const today = state.data.today;
+  let html = '';
+  if (state.view === 'today' && !state.projectId) html += renderCards();
+  if (!tasks.length) {
+    html += `<div class="empty"><div class="empty-icon">📝</div><div class="empty-title">这里还没有任务</div>
+      <div>在上方输入一句话，快速添加一条待办</div></div>`;
+  } else if (state.view === 'completed' || state.view === 'trash' || state.projectId || state.view === 'planned') {
+    html += `<div class="section"><div class="section-head">${state.view === 'completed' ? '已完成' : state.view === 'trash' ? '回收站' : '任务'} <span class="count">${tasks.length}</span></div>
+      <div class="task-list">${tasks.map(renderTask).join('')}</div></div>`;
+  } else {
+    html += groupTasks(tasks, today).map(g =>
+      `<div class="section"><div class="section-head ${g.cls}">${g.label} <span class="count">${g.list.length}</span></div>
+        <div class="task-list">${g.list.map(renderTask).join('')}</div></div>`).join('');
+  }
+  $('#content').innerHTML = html;
+}
+function renderDetail() {
+  const panel = $('#detail');
+  const t = (state.data?.tasks || []).find(x => x.id === state.selectedId);
+  if (!t) { panel.classList.remove('open'); return; }
+  panel.classList.add('open');
+  const projects = (state.data?.projects || []).filter(p => !p.archived);
+  panel.innerHTML = `
+    <div class="detail-head"><span class="detail-title">任务详情</span>
+      <button class="mini-btn" id="detail-close">✕</button></div>
+    <div class="field"><label>标题</label><input id="d-title" value="${esc(t.title)}"></div>
+    <div class="field"><label>描述</label><textarea id="d-desc" rows="3">${esc(t.description || '')}</textarea></div>
+    <div class="field-row">
+      <div class="field"><label>优先级</label><select id="d-prio">
+        ${[0,1,2,3].map(p => `<option value="${p}" ${t.priority === p ? 'selected' : ''}>${PRIO[p]}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>清单</label><select id="d-proj">
+        ${projects.map(p => `<option value="${esc(p.id)}" ${t.projectId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>到期日</label><input id="d-date" type="date" value="${esc(t.dueDate || '')}"></div>
+      <div class="field"><label>时间</label><input id="d-time" type="time" value="${esc(t.dueTime || '')}"></div>
+    </div>
+    <div class="field"><label>标签（逗号分隔）</label><input id="d-tags" value="${esc(t.tags.join(', '))}"></div>
+    <div class="field"><label>子任务</label>
+      ${t.subtasks.map(s => `<div class="subtask-row ${s.completed ? 'done' : ''}">
+        <input type="checkbox" data-sub-toggle="${esc(s.id)}" ${s.completed ? 'checked' : ''}>
+        <span style="flex:1">${esc(s.title)}</span>
+        <button class="icon-btn danger" data-sub-remove="${esc(s.id)}">✕</button>
+      </div>`).join('')}
+      <div class="subtask-add"><input id="d-sub-input" placeholder="添加子任务"><button class="btn btn-sm" id="d-sub-add">添加</button></div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-primary" id="d-save">保存</button>
+      <button class="btn" id="d-complete" ${t.status !== 'active' ? 'disabled' : ''}>完成</button>
+      <button class="btn btn-danger" id="d-delete">删除</button>
+    </div>`;
+}
+function render() { renderNav(); renderHeader(); renderContent(); renderDetail(); updateTimer(); }
+
+function updateTimer() {
+  const el = $('#focus-timer');
+  if (!el) return;
+  const f = (state.data?.focusSessions || []).find(x => !x.endedAt);
+  if (!f) { el.textContent = '未开始'; el.classList.add('idle'); return; }
+  el.classList.remove('idle');
+  const mins = Math.floor((Date.now() - f.startedAt) / 60000);
+  const secs = Math.floor((Date.now() - f.startedAt) / 1000) % 60;
+  el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} / ${f.plannedMinutes} 分钟`;
+}
+setInterval(updateTimer, 1000);
+setInterval(() => { if (!state.busy) load(); }, 30000);
+
+$('#nav-views').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b) return;
+  state.view = b.dataset.view; state.projectId = null; render();
+});
+$('#nav-projects').addEventListener('click', e => {
+  const b = e.target.closest('[data-project]'); if (!b) return;
+  state.projectId = b.dataset.project; render();
+});
+$('#btn-add-project').addEventListener('click', () => run(async () => {
+  const name = prompt('新清单名称：'); if (!name) return;
+  await api('/projects', 'POST', { name });
+  toast('清单已创建');
+}));
+$('#btn-refresh').addEventListener('click', load);
+async function quickAdd() {
+  const input = $('#quick-input');
+  const text = input.value.trim(); if (!text) return;
+  await run(async () => {
+    const res = await api('/quick-add', 'POST', { text });
+    toast('已添加：' + res.task.title + (res.parsed.recognized.length ? '（识别：' + res.parsed.recognized.join('、') + '）' : ''));
+    input.value = '';
+  });
+}
+$('#btn-quick').addEventListener('click', quickAdd);
+$('#quick-input').addEventListener('keydown', e => { if (e.key === 'Enter') quickAdd(); });
+
+$('#content').addEventListener('click', e => {
+  const complete = e.target.closest('[data-complete]');
+  if (complete) {
+    e.stopPropagation();
+    run(async () => { const r = await api(`/tasks/${complete.dataset.complete}/complete`, 'POST'); toast(r.next ? '已完成，并生成下一重复任务' : '已完成'); });
+    return;
+  }
+  const del = e.target.closest('[data-delete]');
+  if (del) {
+    e.stopPropagation();
+    run(async () => { await api(`/tasks/${del.dataset.delete}/delete`, 'POST', { permanent: del.dataset.permanent === '1' }); toast('已删除'); });
+    return;
+  }
+  const habit = e.target.closest('[data-habit]');
+  if (habit) {
+    run(async () => { await api(`/habits/${habit.dataset.habit}/checkin`, 'POST', {}); toast('打卡成功'); });
+    return;
+  }
+  const focus = e.target.closest('[data-focus]');
+  if (focus) {
+    run(async () => {
+      if (focus.dataset.focus === 'start') await api('/focus/start', 'POST', {});
+      else await api('/focus/finish', 'POST', {});
+      toast(focus.dataset.focus === 'start' ? '专注开始' : '专注已结束');
+    });
+    return;
+  }
+  const task = e.target.closest('[data-task]');
+  if (task) { state.selectedId = task.dataset.task; render(); }
+});
+
+$('#detail').addEventListener('click', async e => {
+  const t = (state.data?.tasks || []).find(x => x.id === state.selectedId);
+  if (!t) return;
+  if (e.target.id === 'detail-close') { state.selectedId = null; render(); return; }
+  if (e.target.id === 'd-save') {
+    await run(async () => {
+      await api(`/tasks/${t.id}`, 'PATCH', {
+        title: $('#d-title').value.trim(),
+        description: $('#d-desc').value,
+        priority: Number($('#d-prio').value),
+        projectId: $('#d-proj').value,
+        dueDate: $('#d-date').value || undefined,
+        dueTime: $('#d-time').value || undefined,
+        tags: $('#d-tags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+      });
+      toast('已保存');
+    });
+    return;
+  }
+  if (e.target.id === 'd-delete') {
+    await run(async () => { await api(`/tasks/${t.id}/delete`, 'POST', {}); state.selectedId = null; toast('已删除'); });
+    return;
+  }
+  if (e.target.id === 'd-complete') {
+    await run(async () => { await api(`/tasks/${t.id}/complete`, 'POST'); state.selectedId = null; toast('已完成'); });
+    return;
+  }
+  if (e.target.id === 'd-sub-add') {
+    const title = $('#d-sub-input').value.trim(); if (!title) return;
+    await run(async () => { await api('/subtasks', 'POST', { taskId: t.id, title }); toast('子任务已添加'); });
+    return;
+  }
+  const subToggle = e.target.closest('[data-sub-toggle]');
+  if (subToggle) {
+    await run(async () => { await api('/subtasks/toggle', 'POST', { taskId: t.id, subtaskId: subToggle.dataset.subToggle, done: subToggle.checked }); });
+    return;
+  }
+  const subRemove = e.target.closest('[data-sub-remove]');
+  if (subRemove) {
+    await run(async () => { await api('/subtasks/remove', 'POST', { taskId: t.id, subtaskId: subRemove.dataset.subRemove }); });
+  }
+});
+
+load();
+</script>
+</body>
+</html>
