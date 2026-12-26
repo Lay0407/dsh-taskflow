@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TaskFlow</title>
 <style>
   /* DSH-aligned tokens: neutral-bluish scale, hairline borders, single blue accent */
@@ -80,14 +80,15 @@
     -webkit-font-smoothing: antialiased; overflow: hidden;
   }
   button, input, textarea, select { font: inherit; color: inherit; }
-  button { cursor: pointer; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   svg { display: block; }
   ::selection { background: var(--accent-soft); }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
 
-  .app { display: flex; height: 100vh; }
+  .app { display: flex; height: 100vh; height: 100dvh; }
+  .scrim, .mobile-tabs, .project-create { display: none; }
 
   /* Sidebar */
   .sidebar {
@@ -282,20 +283,104 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .toast.err { background: var(--danger); }
 
+  #btn-menu { display: none; }
+  .project-create.open { display: flex; gap: 6px; padding: 2px 10px 8px; }
+  .project-create input {
+    flex: 1; min-width: 0; height: 32px; border: 0.5px solid var(--border); border-radius: 7px;
+    background: var(--layer-1); padding: 4px 8px; font-size: 16px; outline: none;
+  }
+  .project-create input:focus { border-color: var(--accent); background: var(--bg); }
+
+  @media (hover: none) {
+    .task-actions { opacity: 1; }
+    .check { position: relative; }
+    .check::before { content: ''; position: absolute; inset: -10px; }
+    .nav-item:active, .icon-btn:active, .task:active, .btn:active { background: var(--layer-2); }
+  }
   @media (max-width: 960px) {
     .sidebar { width: 184px; flex-basis: 184px; }
-    .detail { position: fixed; right: 0; top: 0; bottom: 0; z-index: 50; border-left: 0.5px solid var(--border-strong); }
+    .scrim.open { display: block; position: fixed; inset: 0; z-index: 45; background: rgba(20, 23, 28, .22); }
+    .detail {
+      position: fixed; right: 0; top: 0; bottom: 0; z-index: 50;
+      border-left: 0.5px solid var(--border-strong); box-shadow: -12px 0 32px rgba(0, 0, 0, .08);
+    }
   }
   @media (max-width: 680px) {
-    .sidebar { display: none; }
-    .topbar, .quickadd, .content { padding-left: 16px; padding-right: 16px; }
-    .detail { width: 100%; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 60;
+      width: min(82vw, 280px); flex: none;
+      padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-100%); transition: transform .2s ease;
+      box-shadow: 12px 0 32px rgba(0, 0, 0, .1);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .scrim.open { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(20, 23, 28, .32); }
+
+    .topbar { padding: calc(8px + env(safe-area-inset-top)) 14px 8px; gap: 8px; }
+    .view-title { font-size: 17px; line-height: 24px; }
+    .view-sub { font-size: 11px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62vw; }
+    .topbar-actions { gap: 2px; }
+    .topbar-actions .icon-btn { width: 36px; height: 36px; }
+    #btn-menu { display: inline-flex; }
+    .stat { display: none; }
+
+    .mobile-tabs {
+      display: flex; gap: 2px; padding: 0 10px;
+      border-bottom: 0.5px solid var(--border); overflow-x: auto;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .mobile-tabs::-webkit-scrollbar { display: none; }
+    .m-tab {
+      flex: 0 0 auto; height: 40px; padding: 0 12px; border: 0; background: transparent;
+      color: var(--text-2); font-size: 13px; position: relative; white-space: nowrap;
+    }
+    .m-tab.active { color: var(--accent); font-weight: 500; }
+    .m-tab.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; background: var(--accent); border-radius: 2px; }
+    .t-count { margin-left: 4px; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .m-tab.active .t-count { color: var(--accent); }
+
+    .quickadd { padding: 6px 12px 10px; }
+    .composer { border-radius: 10px; padding: 3px 4px 3px 10px; }
+    .composer input { height: 40px; font-size: 16px; }
+    .composer .btn-primary { height: 34px; padding: 0 12px; flex: none; }
+    .quickadd-hint { display: none; }
+
+    .content { padding: 2px 12px calc(30px + env(safe-area-inset-bottom)); }
+    .section { margin-bottom: 14px; }
+    .section-head { height: 30px; }
+    .task { min-height: 56px; padding: 10px 6px; gap: 10px; }
+    .task-title { line-height: 21px; }
+    .task-actions { opacity: 1; }
+    .task-actions .icon-btn { width: 34px; height: 34px; }
+    .strip { gap: 6px 14px; padding: 4px 4px 10px; margin-bottom: 10px; }
+    .strip-item { line-height: 30px; }
+    .habit-check { min-height: 30px; padding: 2px 10px; }
+
+    .detail {
+      left: 0; right: 0; top: auto; bottom: 0; width: 100%;
+      height: auto; max-height: min(88dvh, 720px); z-index: 70;
+      border-left: 0; border-top: 0.5px solid var(--border-strong);
+      border-radius: 14px 14px 0 0;
+      padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+      transform: translateY(100%); transition: transform .2s ease;
+      pointer-events: none; box-shadow: 0 -12px 32px rgba(0, 0, 0, .1);
+    }
+    .detail.open { transform: translateY(0); pointer-events: auto; }
+    .detail::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 0 auto 10px; }
+    .detail-head { height: 30px; margin-bottom: 10px; }
+    .field { margin-bottom: 11px; }
+    .field input, .field select, .field textarea { font-size: 16px; min-height: 40px; }
+    .field-row { gap: 8px; }
+    .subtask-add input { font-size: 16px; height: 38px; }
+    .detail-actions { margin-top: 14px; padding-top: 12px; }
+    .detail-actions .btn { flex: 1; min-height: 40px; }
+    .toast { bottom: calc(20px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); text-align: center; }
   }
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-mark">T</div>
       <div class="brand-name">TaskFlow</div>
@@ -306,6 +391,10 @@
     </div>
     <div class="nav-group">
       <div class="nav-title">清单 <button class="mini-btn" id="btn-add-project" title="新建清单">+</button></div>
+      <div class="project-create" id="project-create">
+        <input id="new-project-name" placeholder="清单名称" maxlength="40" autocomplete="off">
+        <button class="btn btn-sm btn-primary" id="new-project-ok">添加</button>
+      </div>
       <div id="nav-projects"></div>
     </div>
     <div class="side-footer" id="side-footer">数据仅存本地</div>
@@ -313,7 +402,10 @@
 
   <main class="main">
     <header class="topbar">
-      <div>
+      <button class="icon-btn" id="btn-menu" title="菜单" aria-label="打开菜单">
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>
+      </button>
+      <div style="flex:1;min-width:0">
         <h1 class="view-title" id="view-title">今日</h1>
         <div class="view-sub" id="view-sub"></div>
       </div>
@@ -324,9 +416,11 @@
       </div>
     </header>
 
+    <nav class="mobile-tabs" id="mobile-tabs"></nav>
+
     <div class="quickadd">
       <div class="composer">
-        <input id="quick-input" placeholder="添加任务… 例如：明天下午3点 高优先级 交周报 #工作 @工作" autocomplete="off">
+        <input id="quick-input" placeholder="添加任务… 日期 / 优先级 / #标签 / @清单" autocomplete="off">
         <button class="btn btn-primary" id="btn-quick">添加</button>
       </div>
       <div class="quickadd-hint">回车添加 · 支持日期、时间、优先级、#标签、@清单、重复规则与提醒</div>
@@ -337,6 +431,7 @@
 
   <aside class="detail" id="detail"></aside>
 </div>
+<div class="scrim" id="scrim"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -466,6 +561,8 @@ function renderNav() {
     `<button class="nav-item ${state.view === v.id && !state.projectId ? 'active' : ''}" data-view="${v.id}">
       ${icon(v.id)}<span>${v.label}</span><span class="nav-count">${counts[v.id]}</span>
     </button>`).join('');
+  $('#mobile-tabs').innerHTML = VIEWS.map(v =>
+    `<button class="m-tab ${state.view === v.id && !state.projectId ? 'active' : ''}" data-view="${v.id}">${v.label}<span class="t-count">${counts[v.id]}</span></button>`).join('');
   $('#nav-projects').innerHTML = (state.data?.projects || []).filter(p => !p.archived).map(p =>
     `<button class="nav-item ${state.projectId === p.id ? 'active' : ''}" data-project="${esc(p.id)}">
       <span class="dot" style="background:${esc(p.color || '#4176e6')}"></span>
@@ -479,9 +576,12 @@ function renderHeader() {
   const d = state.data;
   const view = VIEWS.find(v => v.id === state.view);
   $('#view-title').textContent = state.projectId ? projectName(state.projectId) : (view?.label || '全部');
-  $('#view-sub').textContent = `${d?.today || ''} · ${d?.timezone || ''} · ${d?.briefing?.totalActive ?? 0} 项进行中`;
-  $('#stat-chip').textContent = `今日完成 ${d?.briefing?.completedToday ?? 0}`;
+  $('#view-sub').textContent = `${d?.today || ''} · ${d?.timezone || ''} · ${d?.briefing?.activeCount ?? 0} 项进行中`;
+  $('#stat-chip').textContent = `今日完成 ${d?.briefing?.completedTodayCount ?? 0}`;
   $('#btn-refresh').innerHTML = ICON_BTN.refresh;
+  $('#quick-input').placeholder = innerWidth <= 680
+    ? '添加任务… 日期 / 优先级 / #标签'
+    : '添加任务… 日期 / 优先级 / #标签 / @清单';
 }
 function renderTask(t) {
   const today = state.data.today;
@@ -602,19 +702,51 @@ function updateTimer() {
 setInterval(updateTimer, 1000);
 setInterval(() => { if (!state.busy) load(); }, 30000);
 
-$('#nav-views').addEventListener('click', e => {
-  const b = e.target.closest('[data-view]'); if (!b) return;
-  state.view = b.dataset.view; state.projectId = null; render();
+function closeDrawers() {
+  $('#sidebar').classList.remove('open');
+  $('#detail').classList.remove('open');
+  $('#scrim').classList.remove('open');
+}
+function closeSidebar() {
+  $('#sidebar').classList.remove('open');
+  $('#scrim').classList.remove('open');
+}
+$('#btn-menu').addEventListener('click', () => {
+  closeDrawers();
+  $('#sidebar').classList.add('open');
+  $('#scrim').classList.add('open');
 });
+$('#scrim').addEventListener('click', closeDrawers);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawers(); });
+addEventListener('resize', () => { if (innerWidth > 960) $('#scrim').classList.remove('open'); renderHeader(); });
+
+for (const sel of ['#nav-views', '#mobile-tabs']) {
+  $(sel).addEventListener('click', e => {
+    const b = e.target.closest('[data-view]'); if (!b) return;
+    state.view = b.dataset.view; state.projectId = null; render(); closeSidebar();
+  });
+}
 $('#nav-projects').addEventListener('click', e => {
   const b = e.target.closest('[data-project]'); if (!b) return;
-  state.projectId = b.dataset.project; render();
+  state.projectId = b.dataset.project; render(); closeSidebar();
 });
-$('#btn-add-project').addEventListener('click', () => run(async () => {
-  const name = prompt('新清单名称：'); if (!name) return;
-  await api('/projects', 'POST', { name });
-  toast('清单已创建');
-}));
+$('#btn-add-project').addEventListener('click', () => {
+  const box = $('#project-create');
+  box.classList.toggle('open');
+  if (box.classList.contains('open')) $('#new-project-name').focus();
+});
+async function createProject() {
+  const input = $('#new-project-name');
+  const name = input.value.trim(); if (!name) return;
+  await run(async () => {
+    await api('/projects', 'POST', { name });
+    input.value = '';
+    $('#project-create').classList.remove('open');
+    toast('清单已创建');
+  });
+}
+$('#new-project-ok').addEventListener('click', createProject);
+$('#new-project-name').addEventListener('keydown', e => { if (e.key === 'Enter') createProject(); });
 $('#btn-refresh').addEventListener('click', load);
 async function quickAdd() {
   const input = $('#quick-input');
@@ -656,7 +788,10 @@ $('#content').addEventListener('click', e => {
     return;
   }
   const task = e.target.closest('[data-task]');
-  if (task) { state.selectedId = task.dataset.task; detailDirty = false; render(); }
+  if (task) {
+    state.selectedId = task.dataset.task; detailDirty = false; render();
+    if (innerWidth <= 960) { closeSidebar(); $('#scrim').classList.add('open'); }
+  }
 });
 
 $('#detail').addEventListener('input', e => { if (e.target.type !== 'checkbox') detailDirty = true; });
@@ -664,7 +799,7 @@ $('#detail').addEventListener('change', e => { if (e.target.type !== 'checkbox')
 $('#detail').addEventListener('click', async e => {
   const t = (state.data?.tasks || []).find(x => x.id === state.selectedId);
   if (!t) return;
-  if (e.target.id === 'detail-close') { state.selectedId = null; detailDirty = false; render(); return; }
+  if (e.target.id === 'detail-close') { closeDrawers(); state.selectedId = null; detailDirty = false; render(); return; }
   if (e.target.id === 'd-save') {
     await run(async () => {
       await api(`/tasks/${t.id}`, 'PATCH', {
@@ -682,11 +817,11 @@ $('#detail').addEventListener('click', async e => {
     return;
   }
   if (e.target.id === 'd-delete') {
-    await run(async () => { await api(`/tasks/${t.id}/delete`, 'POST', {}); state.selectedId = null; detailDirty = false; toast('已删除'); });
+    await run(async () => { await api(`/tasks/${t.id}/delete`, 'POST', {}); closeDrawers(); state.selectedId = null; detailDirty = false; toast('已删除'); });
     return;
   }
   if (e.target.id === 'd-complete') {
-    await run(async () => { await api(`/tasks/${t.id}/complete`, 'POST'); state.selectedId = null; detailDirty = false; toast('已完成'); });
+    await run(async () => { await api(`/tasks/${t.id}/complete`, 'POST'); closeDrawers(); state.selectedId = null; detailDirty = false; toast('已完成'); });
     return;
   }
   if (e.target.id === 'd-sub-add') {
