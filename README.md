@@ -24,10 +24,20 @@
 # 构建（本仓库已附带 lib/ 构建产物，可直接安装）
 npm run build
 
-# 以 link 方式挂载到 DSH 并重启
+# DSH Desktop（desktop profile）
+dsh plugin --profile desktop add link:<本仓库绝对路径>
+
+# DSH Web（web profile）
 dsh plugin --profile web add link:<本仓库绝对路径>
-dsh web --dump-config   # 确认 dsh-taskflow 出现在组合树中
 ```
+
+安装后重启 DSH，入口有三处：
+
+1. **侧栏「待办」页**：客户端半区注册了 `sidebar.panellist` 与 `main` 面板，直接嵌入本地 Web 面板（宿主端随插件自动启动 `127.0.0.1:13090`；端口已被占用时复用已有服务）。
+2. **对话工具**：直接说「今天有什么待办」「明天下午3点交周报」，Agent 调用 `taskflow_*` 工具。
+3. **「插件」页**：可查看 / 启停 `dsh-taskflow` 组合包。
+
+若不想随插件自动启动面板服务，在 `cordis.patch.yml` 中设 `webPanel: false`；改端口用 `webPanelPort`（需同步修改 `client.js` 中的 `PANEL_URL`）。
 
 ## 本地 Web 面板
 
@@ -56,6 +66,8 @@ npm run ui
 | `autoBriefing` | `false` | 会话创建时广播今日简报事件 |
 | `maxListResults` | `50` | 查询工具默认返回上限 |
 | `enableReminderTimer` | `true` | 是否启用到期提醒定时器 |
+| `webPanel` | `true` | 随插件自动启动本地 Web 面板（供侧栏「待办」页嵌入） |
+| `webPanelPort` | `13090` | 本地 Web 面板端口 |
 
 ## 工具清单
 

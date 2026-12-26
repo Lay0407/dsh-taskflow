@@ -17,6 +17,10 @@ export interface Config {
   maxListResults?: number
   /** 是否启用到期提醒定时器 */
   enableReminderTimer?: boolean
+  /** 随插件自动启动本地 Web 面板（供 DSH 侧栏「待办」页嵌入） */
+  webPanel?: boolean
+  /** 本地 Web 面板端口，默认 13090 */
+  webPanelPort?: number
 }
 
 export const Config: z<Config> = z.object({
@@ -28,6 +32,8 @@ export const Config: z<Config> = z.object({
   autoBriefing: z.boolean().default(false),
   maxListResults: z.number().step(1).min(1).max(200).default(50),
   enableReminderTimer: z.boolean().default(true),
+  webPanel: z.boolean().default(true),
+  webPanelPort: z.number().step(1).min(1).max(65535).default(13090),
 })
 
 export interface ResolvedConfig {
@@ -39,6 +45,8 @@ export interface ResolvedConfig {
   autoBriefing: boolean
   maxListResults: number
   enableReminderTimer: boolean
+  webPanel: boolean
+  webPanelPort: number
 }
 
 export function resolveConfig(config: Config): ResolvedConfig {
@@ -52,5 +60,7 @@ export function resolveConfig(config: Config): ResolvedConfig {
     autoBriefing: config.autoBriefing ?? false,
     maxListResults: config.maxListResults ?? 50,
     enableReminderTimer: config.enableReminderTimer ?? true,
+    webPanel: config.webPanel ?? true,
+    webPanelPort: config.webPanelPort ?? 13090,
   }
 }

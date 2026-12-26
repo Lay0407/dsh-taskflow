@@ -2,6 +2,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { Config, resolveConfig } from './config.js'
 import { TaskFlowService } from './store.js'
 import { registerTools } from './tools.js'
+import { startWebUi, type WebUiHandle } from './web.js'
 
 export { Config } from './config.js'
 export type { Config as ConfigShape } from './config.js'
@@ -60,6 +61,31 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         .sessionBriefing()
         .then((briefing) => emit(ctx, 'taskflow/briefing-ready', briefing))
         .catch(() => undefined)
+    })
+  }
+
+  // 本地 Web 面板：供 DSH 侧栏「待办」页嵌入；端口已被占用时视为已有面板在运行
+  if (resolved.webPanel) {
+    ctx.effect(() => {
+      let stopped = false
+      let handle: WebUiHandle | undefined
+      void startWebUi({ port: resolved.webPanelPort, config: resolved })
+        .then((ui) => {
+          if (stopped) {
+            void ui.close()
+            return
+          }
+          handle = ui
+        })
+        .catch((err: unknown) => {
+          if ((err as { code?: string })?.code !== 'EADDRINUSE') {
+            console.error('[dsh-taskflow] web panel failed to start:', err)
+          }
+        })
+      return () => {
+        stopped = true
+        if (handle) void handle.close()
+      }
     })
   }
 
