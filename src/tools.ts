@@ -130,7 +130,7 @@ export function registerTools(ctx: Context, service: TaskFlowService, config: Re
   // 1. 自然语言快速收集
   ctx.tools.register(defineTool({
     name: 'taskflow_quick_add',
-    description: '用一句自然语言快速创建任务，自动解析日期、时间、优先级(!1~!3)、标签(#标签)、清单(@清单名)、重复规则、提醒与番茄数。例如："明天下午3点 高优先级 交周报 #工作 @工作 提醒我"',
+    description: '用一句自然语言创建任务，自动解析日期、时间、优先级(!1~!3 或 高/中/低)、标签(#标签)、清单(@清单名)、重复规则、提醒与番茄数。当用户提到任何要做的事、安排、截止或“提醒我”（如“明天下午3点交周报”“周五前记得续费”），即使没说“待办/任务/添加”，也应主动调用本工具，随后简短告知已记录（标题、日期、清单），不要反问是否添加。用户说“记错了/撤销”时可配合 taskflow_task_delete 删除刚创建的任务。',
     parameters: {
       text: { type: 'string', required: true, description: '用户的原始自然语言描述' },
     },
@@ -238,7 +238,7 @@ export function registerTools(ctx: Context, service: TaskFlowService, config: Re
   // 6. 查询任务
   ctx.tools.register(defineTool({
     name: 'taskflow_task_query',
-    description: '按视图、清单、标签、优先级、关键词或日期区间筛选任务',
+    description: '按视图、清单、标签、优先级、关键词或日期区间筛选任务。用户查询某类待办（如“工作清单还有什么没做”“高优先级任务”）时调用',
     parameters: {
       view: { type: 'string', enum: ['inbox', 'today', 'upcoming', 'all', 'completed', 'trash'] },
       projectId: { type: 'string' },
@@ -262,7 +262,7 @@ export function registerTools(ctx: Context, service: TaskFlowService, config: Re
   // 7. 今日视图
   ctx.tools.register(defineTool({
     name: 'taskflow_today',
-    description: '查看今日视图：逾期任务、今日到期任务与计划中任务',
+    description: '查看今日视图：逾期任务、今日到期任务与计划中任务。用户问“今天要做什么/今天有什么安排”时主动调用',
     parameters: {},
     output,
     async execute(_args, exec) {
@@ -281,7 +281,7 @@ export function registerTools(ctx: Context, service: TaskFlowService, config: Re
   // 8. 日历视图
   ctx.tools.register(defineTool({
     name: 'taskflow_calendar',
-    description: '按日期区间聚合到期任务，用于周/月排期',
+    description: '按日期区间聚合到期任务，用于周/月排期。用户问“这周/下周/本月安排”时主动调用',
     parameters: {
       from: { type: 'string', required: true, description: '起始日期 YYYY-MM-DD' },
       to: { type: 'string', required: true, description: '结束日期 YYYY-MM-DD' },
@@ -375,7 +375,7 @@ export function registerTools(ctx: Context, service: TaskFlowService, config: Re
   // 11. 番茄专注
   ctx.tools.register(defineTool({
     name: 'taskflow_focus',
-    description: '开始/结束/取消番茄专注时段，或查看专注记录；完成后自动累加关联任务的番茄数',
+    description: '开始/结束/取消番茄专注时段，或查看专注记录；完成后自动累加关联任务的番茄数。用户说“开始专注/番茄钟/专心做某事多久”或“结束/放弃专注”时调用',
     parameters: {
       action: { type: 'string', required: true, enum: ['start', 'finish', 'cancel', 'list'] },
       taskId: { type: 'string', description: 'start 时关联的任务 ID' },
@@ -414,7 +414,7 @@ export function registerTools(ctx: Context, service: TaskFlowService, config: Re
   // 12. 习惯打卡
   ctx.tools.register(defineTool({
     name: 'taskflow_habit',
-    description: '创建习惯、今日打卡/取消打卡，或查看习惯列表',
+    description: '创建习惯、今日打卡/取消打卡，或查看习惯列表。用户说“每天/每周要做某事，帮我打卡/记个习惯”时调用',
     parameters: {
       action: { type: 'string', required: true, enum: ['create', 'checkin', 'uncheckin', 'list'] },
       id: { type: 'string', description: 'checkin/uncheckin 时的习惯 ID' },
@@ -457,7 +457,7 @@ export function registerTools(ctx: Context, service: TaskFlowService, config: Re
   // 13. 今日简报与统计
   ctx.tools.register(defineTool({
     name: 'taskflow_briefing',
-    description: '获取今日待办简报与统计（逾期、今日到期、已完成、专注时长、习惯打卡），适合会话开场或每日回顾',
+    description: '获取今日待办简报与统计（逾期、今日到期、已完成、专注时长、习惯打卡），用户问今日安排/今日总结或会话开场回顾时主动调用',
     parameters: {},
     output,
     async execute(_args, exec) {

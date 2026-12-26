@@ -148,6 +148,7 @@ export function createWebPanelHandler(
         tasks: snapshot.db.tasks,
         dataDir: resolved.dataDir,
         timezone: resolved.timezone,
+        pomodoroMinutes: resolved.pomodoroMinutes,
       }
     }
 

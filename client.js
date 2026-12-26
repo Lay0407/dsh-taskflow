@@ -45,7 +45,7 @@ window.__ModuleLoader__.load({
       }, [])
       return React.createElement('iframe', {
         src,
-        title: '待办清单',
+        title: '任务流',
         onError: handleError,
         style: { width: '100%', height: '100%', border: '0', display: 'block' },
       })
@@ -53,8 +53,8 @@ window.__ModuleLoader__.load({
 
     function apply(ctx) {
       ctx.effect(() => ctx.locale.register(NS, {
-        zh: { panel: '待办' },
-        en: { panel: 'Tasks' },
+        zh: { panel: '任务流' },
+        en: { panel: 'TaskFlow' },
       }), 'dsh-taskflow: dictionaries')
       const t = ctx.locale.bind(NS)
       ctx.slots.inject('main', function* () {

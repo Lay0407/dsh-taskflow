@@ -22,7 +22,11 @@ test('Web 面板：静态页面、快速添加、完成与清单接口', async (
   try {
     const page = await fetch(ui.url + '/')
     assert.equal(page.status, 200)
-    assert.match(await page.text(), /任务流/)
+    const pageHtml = await page.text()
+    assert.match(pageHtml, /任务流/)
+    assert.match(pageHtml, /日历/)
+    assert.match(pageHtml, /开始专注/)
+    assert.match(pageHtml, /id="focus-modal"/)
 
     const init = await req('/api/bootstrap')
     assert.equal(init.json.ok, true)
@@ -35,9 +39,25 @@ test('Web 面板：静态页面、快速添加、完成与清单接口', async (
     assert.deepEqual(added.json.data.task.tags, ['工作'])
 
     const id = added.json.data.task.id
+    const focus = await req('/api/focus/start', 'POST', { taskId: id, plannedMinutes: 15 })
+    assert.equal(focus.json.ok, true)
+    assert.equal(focus.json.data.plannedMinutes, 15)
+    assert.equal(focus.json.data.taskId, id)
+    const focusEnd = await req('/api/focus/finish', 'POST', { interrupted: false })
+    assert.equal(focusEnd.json.ok, true)
+    assert.equal(focusEnd.json.data.interrupted, false)
+    assert.ok(focusEnd.json.data.actualMinutes >= 1)
+
     const done = await req(`/api/tasks/${id}/complete`, 'POST')
     assert.equal(done.json.ok, true)
     assert.equal(done.json.data.task.status, 'completed')
+    assert.equal(done.json.data.task.completedPomodoros, 1)
+
+    const bootAfter = await req('/api/bootstrap')
+    assert.equal(bootAfter.json.data.pomodoroMinutes, 25)
+    assert.equal(typeof bootAfter.json.data.briefing.focusMinutesToday, 'number')
+    assert.ok(bootAfter.json.data.focusSessions.length >= 1)
+    assert.equal(bootAfter.json.data.focusSessions[0].endedAt !== undefined, true)
 
     const proj = await req('/api/projects', 'POST', { name: '生活' })
     assert.equal(proj.json.ok, true)

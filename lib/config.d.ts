@@ -12,6 +12,8 @@ export interface Config {
     pomodoroMinutes?: number;
     /** 会话创建时广播今日简报事件（不注入模型上下文） */
     autoBriefing?: boolean;
+    /** 向系统提示词贡献「主动捕捉待办」引导，让 Agent 无需用户明确指令即可记录任务 */
+    promptGuidance?: boolean;
     /** 查询工具默认返回上限 */
     maxListResults?: number;
     /** 是否启用到期提醒定时器 */
@@ -29,6 +31,7 @@ export interface ResolvedConfig {
     reminderLeadMinutes: number;
     pomodoroMinutes: number;
     autoBriefing: boolean;
+    promptGuidance: boolean;
     maxListResults: number;
     enableReminderTimer: boolean;
     webPanel: boolean;

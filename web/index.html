@@ -219,10 +219,10 @@
 
   /* Compact util strip for focus & habits */
   .strip {
-    display: flex; flex-wrap: wrap; gap: 0 28px; padding: 0 10px 12px;
+    display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 0 10px 12px;
     border-bottom: 0.5px solid var(--border); margin-bottom: 16px;
   }
-  .strip-item { display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 28px; }
+  .strip-item { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 30px; font-size: 12px; line-height: 28px; }
   .strip-label { color: var(--text-3); }
   .strip-value { font-variant-numeric: tabular-nums; color: var(--text-2); }
   .strip-value.idle { color: var(--text-3); }
@@ -237,6 +237,105 @@
   }
   .habit-check:hover { border-color: var(--accent); color: var(--accent); }
   .habit-check.checked { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .focus-countdown { font-size: 13px; font-weight: 600; letter-spacing: .2px; color: var(--text); }
+  .focus-task {
+    max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--text-3); font-size: 11px;
+  }
+  .strip-actions { display: inline-flex; align-items: center; gap: 2px; }
+  .link-btn.muted { color: var(--text-3); }
+  .habit-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 0 10px 12px; margin-top: -8px; }
+  .habit-form input {
+    flex: 1 1 140px; min-width: 0; height: 30px; border: 0.5px solid var(--border);
+    border-radius: 7px; background: var(--layer-1); padding: 4px 9px; font-size: 12px; outline: none;
+  }
+  .habit-form input:focus { border-color: var(--accent); background: var(--bg); }
+  .habit-form select {
+    height: 30px; border: 0.5px solid var(--border); border-radius: 7px;
+    background: var(--layer-1); padding: 0 6px; font-size: 12px; color: var(--text-2); outline: none;
+  }
+
+  /* Calendar view */
+  .cal-toolbar { display: flex; align-items: center; gap: 6px; margin: 2px 0 10px; }
+  .cal-title { font-size: 15px; font-weight: 600; min-width: 96px; font-variant-numeric: tabular-nums; }
+  .cal-toolbar .spacer { flex: 1; }
+  .cal-summary { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: 4px; }
+  .cal-weekdays span { text-align: center; font-size: 11px; line-height: 20px; color: var(--text-3); }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5px;
+    background: var(--border); border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  .cal-cell {
+    appearance: none; border: 0; background: var(--bg); color: inherit; font: inherit;
+    min-height: 88px; min-width: 0; padding: 5px 5px 4px; display: flex; flex-direction: column;
+    align-items: stretch; gap: 3px; text-align: left; cursor: pointer; transition: background .12s;
+  }
+  .cal-cell:hover { background: var(--layer-1); }
+  .cal-cell.other .cal-daynum, .cal-cell.other .cal-chips, .cal-cell.other .cal-dots { opacity: .45; }
+  .cal-cell.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .cal-daynum { display: flex; align-items: center; height: 20px; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .cal-daynum span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
+  .cal-cell.today .cal-daynum span { background: var(--accent); color: #fff; font-weight: 600; }
+  .cal-chips { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .cal-chip {
+    display: block; max-width: 100%; padding: 0 4px; border-radius: 4px;
+    border-left: 2px solid var(--border-strong); background: var(--layer-1);
+    font-size: 11px; line-height: 17px; color: var(--text-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cal-chip.p1 { border-left-color: var(--p1); }
+  .cal-chip.p2 { border-left-color: var(--p2); }
+  .cal-chip.p3 { border-left-color: var(--p3); }
+  .cal-chip.overdue { color: var(--danger); }
+  .cal-chip.done { text-decoration: line-through; color: var(--text-3); opacity: .7; }
+  .cal-more { padding-left: 4px; font-size: 10px; line-height: 14px; color: var(--text-3); }
+  .cal-dots { display: none; gap: 3px; align-items: center; flex-wrap: wrap; min-height: 8px; }
+  .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); }
+  .cal-dot.p1 { background: var(--p1); }
+  .cal-dot.p2 { background: var(--p2); }
+  .cal-dot.p3 { background: var(--p3); }
+  .cal-dot.done { opacity: .35; }
+  .cal-dot.overdue { outline: 1px solid var(--danger); outline-offset: 1px; }
+  .cal-agenda { margin-top: 16px; }
+  .cal-agenda-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .cal-agenda-title { font-size: 13px; font-weight: 600; }
+  .cal-agenda-sub { font-size: 11px; color: var(--text-3); }
+  .cal-add { display: flex; gap: 6px; margin-bottom: 8px; }
+  .cal-add input {
+    flex: 1; min-width: 0; height: 34px; border: 0.5px solid var(--border); border-radius: 8px;
+    background: var(--layer-1); padding: 4px 10px; font-size: 13px; outline: none;
+  }
+  .cal-add input:focus { border-color: var(--accent); background: var(--bg); }
+  .cal-empty { padding: 18px 10px; text-align: center; font-size: 12px; color: var(--text-3); border-top: 0.5px solid var(--border); }
+
+  /* Focus dialog */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 90; padding: 16px;
+    align-items: center; justify-content: center; background: rgba(20, 23, 28, .32);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(400px, 100%); background: var(--bg); border: 0.5px solid var(--border-strong);
+    border-radius: 12px; padding: 16px 18px 16px; box-shadow: 0 18px 48px rgba(0, 0, 0, .18);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-title { font-size: 14px; font-weight: 600; }
+  .modal-tip { margin: 10px 0 0; font-size: 11px; line-height: 18px; color: var(--text-3); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg-btn {
+    flex: 1 1 64px; height: 32px; border: 0.5px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text-2); font-size: 12px; transition: .12s;
+  }
+  .seg-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+  .focus-cta {
+    width: 100%; height: 34px; margin-top: 2px; color: var(--accent);
+    background: var(--accent-soft); border-color: transparent;
+  }
+  .focus-cta:hover { border-color: var(--accent); color: var(--accent); }
+  .focus-cta:disabled { opacity: .45; cursor: default; }
 
   /* Detail drawer */
   .detail {
@@ -356,9 +455,32 @@
     .task-title { line-height: 21px; }
     .task-actions { opacity: 1; }
     .task-actions .icon-btn { width: 34px; height: 34px; }
-    .strip { gap: 6px 14px; padding: 4px 4px 10px; margin-bottom: 10px; }
+    .strip { gap: 4px 14px; padding: 4px 4px 10px; margin-bottom: 10px; }
     .strip-item { line-height: 30px; }
     .habit-check { min-height: 30px; padding: 2px 10px; }
+    .focus-task { max-width: 110px; }
+    .habit-form { padding: 0 4px 10px; }
+    .habit-form input { font-size: 16px; height: 38px; }
+    .habit-form select { height: 38px; font-size: 13px; }
+    .cal-toolbar .btn { height: 30px; }
+    .cal-title { font-size: 14px; min-width: 88px; }
+    .cal-summary { display: none; }
+    .cal-cell { min-height: 58px; padding: 4px 2px 5px; align-items: center; }
+    .cal-daynum { justify-content: center; width: 100%; }
+    .cal-chips { display: none; }
+    .cal-dots { display: flex; justify-content: center; width: 100%; gap: 2px; }
+    .cal-more { padding-left: 0; }
+    .cal-add input { font-size: 16px; height: 40px; }
+    .cal-add .btn { height: 40px; }
+    .modal-backdrop { align-items: flex-end; padding: 0; }
+    .modal {
+      width: 100%; border-radius: 14px 14px 0 0; border-left: 0; border-right: 0; border-bottom: 0;
+      padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+    }
+    .modal .field select { font-size: 16px; min-height: 42px; }
+    .modal-actions .btn { flex: 1; min-height: 40px; }
+    .seg-btn { height: 38px; font-size: 13px; }
+    .focus-cta { height: 40px; font-size: 13px; }
 
     .detail {
       left: 0; right: 0; top: auto; bottom: 0; width: 100%;
@@ -438,12 +560,35 @@
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast"></div>
 
+<div class="modal-backdrop" id="focus-modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="focus-modal-title">
+    <div class="modal-head">
+      <span class="modal-title" id="focus-modal-title">开始专注</span>
+      <button class="icon-btn" id="focus-modal-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="field">
+      <label for="focus-task">关联任务（可选）</label>
+      <select id="focus-task"><option value="">不关联任务</option></select>
+    </div>
+    <div class="field">
+      <label>专注时长</label>
+      <div class="seg" id="focus-durations"></div>
+    </div>
+    <p class="modal-tip">开始后顶部专注条会显示倒计时，到点自动记录一次专注；进行中可随时「完成」或「放弃」，完成后会为关联任务累计番茄数。</p>
+    <div class="modal-actions">
+      <button class="btn" id="focus-cancel">取消</button>
+      <button class="btn btn-primary" id="focus-confirm">开始专注</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON = {
   today: '<circle cx="8" cy="8" r="3"/><path d="M8 1v1.4M8 13.6V15M1 8h1.4M13.6 8H15M3.1 3.1l1 1M11.9 11.9l1 1M12.9 3.1l-1 1M4.1 11.9l-1 1"/>',
   planned: '<rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/>',
+  calendar: '<rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3M5 9.2h1.5M9.5 9.2H11M5 11.4h1.5"/>',
   all: '<path d="M3 4h10M3 8h10M3 12h10"/>',
   completed: '<circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.6-4"/>',
   trash: '<path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 9h6.8l.6-9"/>',
@@ -456,10 +601,16 @@ const ICON_BTN = {
   theme: (name) => `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICON[name] || ''}</svg>`,
   refresh: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICON.refresh}</svg>`,
 };
-const state = { view: 'today', projectId: null, selectedId: null, data: null, busy: false };
+const state = {
+  view: 'today', projectId: null, selectedId: null, data: null, busy: false,
+  calMonth: '', calDate: '', calDraft: '',
+  focusDraft: { taskId: '', minutes: 0 }, focusAutoFinishing: null,
+  habitForm: false, habitDraft: '', habitFreq: 'daily',
+};
 let detailDirty = false;
 const VIEWS = [
   { id: 'today', label: '今日' },
+  { id: 'calendar', label: '日历' },
   { id: 'planned', label: '计划' },
   { id: 'all', label: '全部' },
   { id: 'completed', label: '已完成' },
@@ -512,8 +663,21 @@ async function run(fn) {
   finally { state.busy = false; }
 }
 async function load() {
-  try { state.data = await api('/bootstrap'); render(); }
-  catch (e) { toast('加载失败：' + e.message, true); }
+  try {
+    const data = await api('/bootstrap');
+    state.data = data;
+    if (!state.calMonth) state.calMonth = data.today.slice(0, 7);
+    if (!state.calDate) state.calDate = data.today;
+    // 正在日历/习惯输入框打字时不重建内容，避免 30 秒轮询打断输入；
+    // 任务提交后草稿已清空，即使焦点仍在输入框也会正常刷新
+    const el = document.activeElement;
+    const inContent = !!el && $('#content').contains(el);
+    const typing = inContent && (
+      (el.id === 'cal-add-input' && state.calDraft.trim() !== '')
+      || (el.id === 'habit-name' && state.habitForm && state.habitDraft.trim() !== '')
+    );
+    if (!typing) render();
+  } catch (e) { toast('加载失败：' + e.message, true); }
 }
 function addDays(dateStr, n) {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -559,8 +723,10 @@ function renderNav() {
   const tasks = state.data?.tasks || [];
   const active = tasks.filter(t => t.status === 'active');
   const today = state.data?.today;
+  const calMonth = state.calMonth || today?.slice(0, 7) || '';
   const counts = {
     today: active.filter(t => !t.dueDate || t.dueDate <= today || t.startDate === today).length,
+    calendar: active.filter(t => t.dueDate && t.dueDate.slice(0, 7) === calMonth).length,
     planned: active.filter(t => t.dueDate).length,
     all: active.length,
     completed: tasks.filter(t => t.status === 'completed').length,
@@ -584,8 +750,11 @@ function renderNav() {
 function renderHeader() {
   const d = state.data;
   const view = VIEWS.find(v => v.id === state.view);
-  $('#view-title').textContent = state.projectId ? projectName(state.projectId) : (view?.label || '全部');
-  $('#view-sub').textContent = `${d?.today || ''} · ${d?.timezone || ''} · ${d?.briefing?.activeCount ?? 0} 项进行中`;
+  const isCalendar = state.view === 'calendar' && !state.projectId;
+  $('#view-title').textContent = state.projectId ? projectName(state.projectId) : (isCalendar ? '日历' : (view?.label || '全部'));
+  $('#view-sub').textContent = isCalendar
+    ? `${d?.today || ''} · 点击日期查看或添加当天任务`
+    : `${d?.today || ''} · ${d?.timezone || ''} · ${d?.briefing?.activeCount ?? 0} 项进行中`;
   $('#stat-chip').textContent = `今日完成 ${d?.briefing?.completedTodayCount ?? 0}`;
   $('#btn-refresh').innerHTML = ICON_BTN.refresh;
   $('#quick-input').placeholder = innerWidth <= 680
@@ -623,24 +792,167 @@ function renderStrip() {
   const d = state.data;
   const habits = d.habits || [];
   const activeFocus = (d.focusSessions || []).find(f => !f.endedAt);
-  return `<div class="strip">
-    <div class="strip-item">
-      <span class="strip-label">专注</span>
-      <span class="strip-value ${activeFocus ? '' : 'idle'}" id="focus-timer">${activeFocus ? '进行中' : '未开始'}</span>
-      <button class="link-btn" data-focus="${activeFocus ? 'finish' : 'start'}">${activeFocus ? '结束' : '开始 25 分钟'}</button>
-    </div>
-    <div class="strip-item">
+  const focusTask = activeFocus?.taskId ? (d.tasks || []).find(t => t.id === activeFocus.taskId) : null;
+  const focusToday = d.briefing?.focusMinutesToday ?? 0;
+  const focusItem = activeFocus
+    ? `<div class="strip-item focus-item">
+        <span class="strip-label">专注</span>
+        <span class="focus-countdown" id="focus-timer">--:--</span>
+        ${focusTask ? `<span class="focus-task" title="${esc(focusTask.title)}">${esc(focusTask.title)}</span>` : ''}
+        <span class="strip-actions">
+          <button class="link-btn" data-focus="finish">完成</button>
+          <button class="link-btn muted" data-focus="abandon">放弃</button>
+        </span>
+      </div>`
+    : `<div class="strip-item focus-item">
+        <span class="strip-label">专注</span>
+        <span class="strip-value ${focusToday ? '' : 'idle'}">今日 ${focusToday} 分钟</span>
+        <button class="link-btn" data-focus-open>开始专注</button>
+      </div>`;
+  const habitItem = `<div class="strip-item">
       <span class="strip-label">习惯</span>
       ${habits.length ? habits.map(x =>
         `<button class="habit-check ${x.checkedToday ? 'checked' : ''}" data-habit="${esc(x.id)}">${esc(x.name)}${x.checkedToday ? ' ✓' : ''}</button>`
-      ).join('') : '<span class="strip-value idle">暂无，可通过对话创建</span>'}
+      ).join('') : '<span class="strip-value idle">还没有习惯</span>'}
+      <button class="link-btn" data-habit-new>${state.habitForm ? '收起' : '＋ 新建'}</button>
+    </div>`;
+  const habitForm = state.habitForm
+    ? `<div class="habit-form">
+        <input id="habit-name" placeholder="习惯名称，如 每天读书" maxlength="40" value="${esc(state.habitDraft)}" autocomplete="off">
+        <select id="habit-freq" aria-label="习惯频率">
+          <option value="daily" ${state.habitFreq === 'daily' ? 'selected' : ''}>每天</option>
+          <option value="weekly" ${state.habitFreq === 'weekly' ? 'selected' : ''}>每周</option>
+          <option value="monthly" ${state.habitFreq === 'monthly' ? 'selected' : ''}>每月</option>
+        </select>
+        <button class="btn btn-sm btn-primary" id="habit-create-ok">创建</button>
+      </div>`
+    : '';
+  return `<div class="strip">${focusItem}${habitItem}</div>${habitForm}`;
+}
+
+function calendarTasksByDate() {
+  const map = {};
+  for (const t of state.data?.tasks || []) {
+    if (!t.dueDate) continue;
+    if (t.status !== 'active' && t.status !== 'completed') continue;
+    (map[t.dueDate] || (map[t.dueDate] = [])).push(t);
+  }
+  for (const key of Object.keys(map)) {
+    map[key].sort((a, b) =>
+      (a.status === 'completed') - (b.status === 'completed')
+      || (a.dueTime || '99:99').localeCompare(b.dueTime || '99:99')
+      || b.priority - a.priority
+      || a.title.localeCompare(b.title));
+  }
+  return map;
+}
+function monthLabel(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return `${y}年${m}月`;
+}
+function shiftMonth(ym, delta) {
+  let [y, m] = ym.split('-').map(Number);
+  m += delta;
+  if (m < 1) { m += 12; y -= 1; }
+  else if (m > 12) { m -= 12; y += 1; }
+  return `${y}-${String(m).padStart(2, '0')}`;
+}
+function weekdayOf(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+function dayLongLabel(dateStr) {
+  const [, m, d] = dateStr.split('-').map(Number);
+  return `${m}月${d}日 周${'日一二三四五六'[weekdayOf(dateStr)]}`;
+}
+function renderCalendar() {
+  const today = state.data.today;
+  if (!state.calMonth) state.calMonth = today.slice(0, 7);
+  if (!state.calDate) state.calDate = today;
+  const [year, month] = state.calMonth.split('-').map(Number);
+  const first = `${year}-${String(month).padStart(2, '0')}-01`;
+  const lead = (weekdayOf(first) + 6) % 7; // 周一为一周起点
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cellCount = Math.ceil((lead + daysInMonth) / 7) * 7;
+  const map = calendarTasksByDate();
+  const isOverdue = t => t.status === 'active' && t.dueDate < today;
+  const cells = [];
+  for (let i = 0; i < cellCount; i++) {
+    const date = addDays(first, i - lead);
+    const list = map[date] || [];
+    const inMonth = date.slice(0, 7) === state.calMonth;
+    const shown = list.slice(0, 2);
+    cells.push(`<button type="button" class="cal-cell ${inMonth ? '' : 'other'} ${date === state.calDate ? 'selected' : ''} ${date === today ? 'today' : ''}" data-cal-day="${date}" aria-label="${dayLongLabel(date)}，${list.length} 项">
+      <span class="cal-daynum"><span>${Number(date.slice(8))}</span></span>
+      <span class="cal-chips">${shown.map(t => `<span class="cal-chip p${t.priority} ${t.status === 'completed' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}" data-task="${esc(t.id)}" title="${esc(t.title)}">${esc(t.title)}</span>`).join('')}${list.length > shown.length ? `<span class="cal-more">+${list.length - shown.length}</span>` : ''}</span>
+      <span class="cal-dots">${list.slice(0, 4).map(t => `<span class="cal-dot p${t.priority} ${t.status === 'completed' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}"></span>`).join('')}${list.length > 4 ? `<span class="cal-more">+${list.length - 4}</span>` : ''}</span>
+    </button>`);
+  }
+  const selDate = state.calDate;
+  const selList = map[selDate] || [];
+  const monthCount = Object.keys(map).filter(d => d.slice(0, 7) === state.calMonth)
+    .reduce((sum, d) => sum + map[d].length, 0);
+  const selLabel = dayLongLabel(selDate);
+  return `<div class="section">
+    <div class="cal-toolbar">
+      <button type="button" class="icon-btn" data-cal-nav="-1" title="上个月" aria-label="上个月"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3.5-4.5 4.5L10 12.5"/></svg></button>
+      <span class="cal-title">${monthLabel(state.calMonth)}</span>
+      <button type="button" class="icon-btn" data-cal-nav="1" title="下个月" aria-label="下个月"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></button>
+      <button type="button" class="btn btn-sm" data-cal-today>回到今天</button>
+      <span class="spacer"></span>
+      <span class="cal-summary">本月 ${monthCount} 项</span>
     </div>
+    <div class="cal-weekdays">${['一', '二', '三', '四', '五', '六', '日'].map(w => `<span>${w}</span>`).join('')}</div>
+    <div class="cal-grid">${cells.join('')}</div>
+  </div>
+  <div class="cal-agenda">
+    <div class="cal-agenda-head">
+      <span class="cal-agenda-title">${selLabel}</span>
+      <span class="cal-agenda-sub">${selList.length ? `${selList.length} 项安排` : '暂无安排'}</span>
+    </div>
+    <div class="cal-add">
+      <input id="cal-add-input" placeholder="添加到 ${selLabel}… 回车保存" value="${esc(state.calDraft)}" maxlength="120" autocomplete="off">
+      <button type="button" class="btn" data-cal-add>添加</button>
+    </div>
+    ${selList.length ? `<div class="task-list">${selList.map(renderTask).join('')}</div>` : '<div class="cal-empty">这一天还没有任务，在上方输入标题即可添加</div>'}
   </div>`;
 }
+async function addCalendarTask() {
+  const input = $('#cal-add-input');
+  if (!input) return;
+  const title = input.value.trim();
+  if (!title) { input.focus(); return; }
+  const date = state.calDate;
+  state.calDraft = '';
+  input.value = '';
+  await run(async () => {
+    await api('/tasks', 'POST', { title, dueDate: date });
+    toast(`已添加到 ${dayLongLabel(date)}`);
+  });
+}
+async function createHabit() {
+  const input = $('#habit-name');
+  if (!input) return;
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+  const freq = $('#habit-freq')?.value || state.habitFreq || 'daily';
+  state.habitDraft = '';
+  state.habitForm = false;
+  state.habitFreq = 'daily';
+  await run(async () => {
+    await api('/habits', 'POST', { name, recurrence: { freq, interval: 1 } });
+    toast('习惯已创建，点击即可打卡');
+  });
+}
 function renderContent() {
-  const tasks = visibleTasks();
   const today = state.data.today;
   let html = '<div class="content-inner">';
+  if (state.view === 'calendar' && !state.projectId) {
+    html += renderCalendar() + '</div>';
+    $('#content').innerHTML = html;
+    return;
+  }
+  const tasks = visibleTasks();
   if (state.view === 'today' && !state.projectId) html += renderStrip();
   if (!tasks.length) {
     html += '<div class="empty"><div class="empty-title">这里还没有任务</div><div>在上方输入一句话，快速添加一条待办</div></div>';
@@ -690,23 +1002,73 @@ function renderDetail() {
       </div>`).join('')}
       <div class="subtask-add"><input id="d-sub-input" placeholder="添加子任务"><button class="btn btn-sm" id="d-sub-add">添加</button></div>
     </div>
+    <button class="btn focus-cta" id="d-focus" ${t.status !== 'active' ? 'disabled' : ''}>开始专注此任务</button>
     <div class="detail-actions">
       <button class="btn btn-primary" id="d-save">保存</button>
       <button class="btn" id="d-complete" ${t.status !== 'active' ? 'disabled' : ''}>完成</button>
       <button class="btn btn-danger" id="d-delete">删除</button>
     </div>`;
 }
-function render() { renderNav(); renderHeader(); renderContent(); renderDetail(); updateTimer(); }
+function render() {
+  renderNav(); renderHeader(); renderContent(); renderDetail();
+  if ($('#focus-modal').classList.contains('open')) renderFocusDialog();
+  updateTimer();
+}
+
+function focusDurationOptions() {
+  const base = state.data?.pomodoroMinutes || 25;
+  return [...new Set([15, 25, 45, 60, base])].sort((a, b) => a - b);
+}
+function renderFocusDialog() {
+  const tasks = (state.data?.tasks || []).filter(t => t.status === 'active');
+  const select = $('#focus-task');
+  let current = state.focusDraft.taskId || '';
+  if (current && !tasks.some(t => t.id === current)) current = '';
+  const ordered = tasks.slice().sort((a, b) =>
+    (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31') || b.priority - a.priority);
+  select.innerHTML = '<option value="">不关联任务</option>' + ordered.map(t =>
+    `<option value="${esc(t.id)}" ${t.id === current ? 'selected' : ''}>${esc(t.title)}${t.dueDate ? `（${esc(dueLabel(t, state.data.today) || t.dueDate)}）` : ''}</option>`).join('');
+  select.value = current;
+  state.focusDraft.taskId = current;
+  const mins = state.focusDraft.minutes || state.data?.pomodoroMinutes || 25;
+  state.focusDraft.minutes = mins;
+  $('#focus-durations').innerHTML = focusDurationOptions().map(m =>
+    `<button type="button" class="seg-btn ${m === mins ? 'active' : ''}" data-focus-min="${m}" aria-pressed="${m === mins}">${m} 分钟</button>`).join('');
+  $('#focus-confirm').textContent = `开始专注 · ${mins} 分钟`;
+}
+function openFocusDialog(taskId = '') {
+  const active = (state.data?.focusSessions || []).some(x => !x.endedAt);
+  if (active) { toast('已有进行中的专注，请先完成或放弃'); return; }
+  state.focusDraft = { taskId, minutes: state.data?.pomodoroMinutes || 25 };
+  renderFocusDialog();
+  $('#focus-modal').classList.add('open');
+  $('#focus-modal').setAttribute('aria-hidden', 'false');
+}
+function closeFocusDialog() {
+  $('#focus-modal').classList.remove('open');
+  $('#focus-modal').setAttribute('aria-hidden', 'true');
+}
 
 function updateTimer() {
   const el = $('#focus-timer');
   if (!el) return;
   const f = (state.data?.focusSessions || []).find(x => !x.endedAt);
-  if (!f) { el.textContent = '未开始'; el.classList.add('idle'); return; }
-  el.classList.remove('idle');
-  const mins = Math.floor((Date.now() - f.startedAt) / 60000);
-  const secs = Math.floor((Date.now() - f.startedAt) / 1000) % 60;
-  el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} / ${f.plannedMinutes} 分钟`;
+  if (!f) { state.focusAutoFinishing = null; return; }
+  const remaining = Math.max(0, f.plannedMinutes * 60 - Math.floor((Date.now() - f.startedAt) / 1000));
+  const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+  const ss = String(remaining % 60).padStart(2, '0');
+  el.textContent = `${mm}:${ss}`;
+  if (remaining <= 0) {
+    // 到点自动完成；若恰好有其他请求在途则 4 秒后重试
+    const last = state.focusAutoFinishing;
+    if (!last || last.id !== f.id || Date.now() - last.at > 4000) {
+      state.focusAutoFinishing = { id: f.id, at: Date.now() };
+      run(async () => {
+        const r = await api('/focus/finish', 'POST', { interrupted: false });
+        toast(`专注完成，已记录 ${r.actualMinutes} 分钟`);
+      });
+    }
+  }
 }
 setInterval(updateTimer, 1000);
 setInterval(() => { if (!state.busy) load(); }, 30000);
@@ -726,7 +1088,11 @@ $('#btn-menu').addEventListener('click', () => {
   $('#scrim').classList.add('open');
 });
 $('#scrim').addEventListener('click', closeDrawers);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawers(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('#focus-modal').classList.contains('open')) { closeFocusDialog(); return; }
+  closeDrawers();
+});
 addEventListener('resize', () => { if (innerWidth > 960) $('#scrim').classList.remove('open'); renderHeader(); });
 
 for (const sel of ['#nav-views', '#mobile-tabs']) {
@@ -787,19 +1153,80 @@ $('#content').addEventListener('click', e => {
     run(async () => { await api(`/habits/${habit.dataset.habit}/checkin`, 'POST', {}); toast('打卡成功'); });
     return;
   }
+  const habitNew = e.target.closest('[data-habit-new]');
+  if (habitNew) {
+    state.habitForm = !state.habitForm;
+    if (!state.habitForm) { state.habitDraft = ''; state.habitFreq = 'daily'; }
+    renderContent();
+    if (state.habitForm) $('#habit-name')?.focus();
+    return;
+  }
+  if (e.target.id === 'habit-create-ok') {
+    void createHabit();
+    return;
+  }
   const focus = e.target.closest('[data-focus]');
   if (focus) {
+    const abandon = focus.dataset.focus === 'abandon';
     run(async () => {
-      if (focus.dataset.focus === 'start') await api('/focus/start', 'POST', {});
-      else await api('/focus/finish', 'POST', {});
-      toast(focus.dataset.focus === 'start' ? '专注开始' : '专注已结束');
+      const r = await api('/focus/finish', 'POST', { interrupted: abandon });
+      toast(abandon ? '已放弃本次专注' : `专注完成，已记录 ${r.actualMinutes} 分钟`);
     });
+    return;
+  }
+  const focusOpen = e.target.closest('[data-focus-open]');
+  if (focusOpen) {
+    openFocusDialog('');
+    return;
+  }
+  const calNav = e.target.closest('[data-cal-nav]');
+  if (calNav) {
+    state.calMonth = shiftMonth(state.calMonth || state.data.today.slice(0, 7), Number(calNav.dataset.calNav));
+    render();
+    return;
+  }
+  if (e.target.closest('[data-cal-today]')) {
+    state.calMonth = state.data.today.slice(0, 7);
+    state.calDate = state.data.today;
+    render();
+    return;
+  }
+  if (e.target.closest('[data-cal-add]')) {
+    void addCalendarTask();
     return;
   }
   const task = e.target.closest('[data-task]');
   if (task) {
     state.selectedId = task.dataset.task; detailDirty = false; render();
     if (innerWidth <= 960) { closeSidebar(); $('#scrim').classList.add('open'); }
+    return;
+  }
+  const dayCell = e.target.closest('[data-cal-day]');
+  if (dayCell) {
+    state.calDate = dayCell.dataset.calDay;
+    state.calMonth = state.calDate.slice(0, 7);
+    render();
+  }
+});
+
+$('#content').addEventListener('input', e => {
+  if (e.target.id === 'cal-add-input') state.calDraft = e.target.value;
+  if (e.target.id === 'habit-name') state.habitDraft = e.target.value;
+});
+$('#content').addEventListener('change', e => {
+  if (e.target.id === 'habit-freq') state.habitFreq = e.target.value;
+});
+$('#content').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'cal-add-input') {
+    e.preventDefault();
+    void addCalendarTask();
+  } else if (e.key === 'Enter' && e.target.id === 'habit-name') {
+    e.preventDefault();
+    void createHabit();
+  } else if (e.key === 'Escape' && e.target.id === 'habit-name') {
+    e.stopPropagation();
+    state.habitForm = false;
+    renderContent();
   }
 });
 
@@ -833,6 +1260,10 @@ $('#detail').addEventListener('click', async e => {
     await run(async () => { await api(`/tasks/${t.id}/complete`, 'POST'); closeDrawers(); state.selectedId = null; detailDirty = false; toast('已完成'); });
     return;
   }
+  if (e.target.id === 'd-focus') {
+    openFocusDialog(t.id);
+    return;
+  }
   if (e.target.id === 'd-sub-add') {
     const title = $('#d-sub-input').value.trim(); if (!title) return;
     await run(async () => { await api('/subtasks', 'POST', { taskId: t.id, title }); detailDirty = false; toast('子任务已添加'); });
@@ -848,6 +1279,32 @@ $('#detail').addEventListener('click', async e => {
     await run(async () => { await api('/subtasks/remove', 'POST', { taskId: t.id, subtaskId: subRemove.dataset.subRemove }); detailDirty = false; });
   }
 });
+
+$('#focus-modal').addEventListener('click', e => {
+  if (e.target.id === 'focus-modal' || e.target.id === 'focus-modal-close' || e.target.id === 'focus-cancel') {
+    closeFocusDialog();
+    return;
+  }
+  const minBtn = e.target.closest('[data-focus-min]');
+  if (minBtn) {
+    state.focusDraft.minutes = Number(minBtn.dataset.focusMin);
+    renderFocusDialog();
+    return;
+  }
+  if (e.target.id === 'focus-confirm') {
+    const taskId = $('#focus-task').value || '';
+    const minutes = state.focusDraft.minutes || state.data?.pomodoroMinutes || 25;
+    closeFocusDialog();
+    void run(async () => {
+      const s = await api('/focus/start', 'POST', {
+        ...(taskId ? { taskId } : {}),
+        plannedMinutes: minutes,
+      });
+      toast(`专注开始 · ${s.plannedMinutes} 分钟`);
+    });
+  }
+});
+$('#focus-task').addEventListener('change', e => { state.focusDraft.taskId = e.target.value; });
 
 load();
 </script>

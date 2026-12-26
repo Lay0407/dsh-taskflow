@@ -13,6 +13,8 @@ export interface Config {
   pomodoroMinutes?: number
   /** 会话创建时广播今日简报事件（不注入模型上下文） */
   autoBriefing?: boolean
+  /** 向系统提示词贡献「主动捕捉待办」引导，让 Agent 无需用户明确指令即可记录任务 */
+  promptGuidance?: boolean
   /** 查询工具默认返回上限 */
   maxListResults?: number
   /** 是否启用到期提醒定时器 */
@@ -30,6 +32,7 @@ export const Config: z<Config> = z.object({
   reminderLeadMinutes: z.number().step(1).min(0).max(1440).default(15),
   pomodoroMinutes: z.number().step(1).min(5).max(120).default(25),
   autoBriefing: z.boolean().default(false),
+  promptGuidance: z.boolean().default(true),
   maxListResults: z.number().step(1).min(1).max(200).default(50),
   enableReminderTimer: z.boolean().default(true),
   webPanel: z.boolean().default(true),
@@ -43,6 +46,7 @@ export interface ResolvedConfig {
   reminderLeadMinutes: number
   pomodoroMinutes: number
   autoBriefing: boolean
+  promptGuidance: boolean
   maxListResults: number
   enableReminderTimer: boolean
   webPanel: boolean
@@ -58,6 +62,7 @@ export function resolveConfig(config: Config): ResolvedConfig {
     reminderLeadMinutes: config.reminderLeadMinutes ?? 15,
     pomodoroMinutes: config.pomodoroMinutes ?? 25,
     autoBriefing: config.autoBriefing ?? false,
+    promptGuidance: config.promptGuidance ?? true,
     maxListResults: config.maxListResults ?? 50,
     enableReminderTimer: config.enableReminderTimer ?? true,
     webPanel: config.webPanel ?? true,

@@ -1,6 +1,6 @@
 # TaskFlow · User Guide
 
-TaskFlow brings a lightweight to-do list into DeepSeek Harness: **capture tasks in plain language in chat, then review and check them off in the sidebar panel or the standalone web panel** — both read and write the same local data file.
+TaskFlow brings a lightweight to-do list into DeepSeek Harness: **capture tasks in plain language in chat, then review, schedule and check them off in the sidebar panel or the web panel** — both read and write the same local data file. The plugin list, sidebar entry, panel title and docs all use the single name **TaskFlow / 任务流**.
 
 ## Quick start
 
@@ -9,32 +9,36 @@ TaskFlow brings a lightweight to-do list into DeepSeek Harness: **capture tasks 
 
    > Tomorrow 3pm product review #work @work, remind me 15 minutes before
 
-   The agent calls `taskflow_quick_add`, which parses the title, date/time, tags, list, and reminder into a task.
+   The agent calls `taskflow_quick_add`, which parses the title, date/time, tags, list, and reminder into a task. **You do not have to say “add this to my to-dos”** — when a message mentions something to do, a deadline or a reminder, the agent proactively records it and confirms in one line; say “undo that” to remove it.
 3. Click **TaskFlow** in the sidebar, or open the standalone panel at `http://127.0.0.1:13090` in a browser.
 
 ![Today view: views and lists on the left, tasks in the middle, task details in a side drawer](img/panel-today.webp)
 
 ## Using it in chat
 
-You never need to name a tool; the agent picks the right `taskflow_*` tool:
+You never need to name a tool or say “add a to-do”; the plugin contributes a guidance section to the system prompt so the agent calls `taskflow_*` on its own:
 
 | Say something like | What happens |
 |---|---|
+| Send the weekly report tomorrow at 3pm #work @work | Natural-language capture: date, time, tags and list in one pass |
+| Remember to renew the membership before Friday | Proactively recorded to Inbox due Friday, even without the word “to-do” |
 | Today what's on my plate? | Today view: overdue, due today, in progress |
+| What does this Friday to next Tuesday look like? | Tasks aggregated over a date range |
 | Mark "product review" as done | Completes the task; recurring tasks spawn the next occurrence |
 | Add two subtasks to "write the weekly report" | Add / toggle / remove subtasks |
-| Create a list called "Reading" | Create, rename, or archive lists |
-| Start a 25-minute focus session | Start / finish pomodoro sessions and track minutes |
+| Start a 45-minute focus on "write the weekly report" | Start focus linked to the task; finish or abandon from chat |
 | Check in on my daily reading habit | Create habits, check in, count streaks |
 | Today's briefing | Completed-today count, overview, pending habits, focus minutes |
+
+> Set `promptGuidance` to `false` to turn off proactive capture; explicit requests still work.
 
 ## Web panel
 
 The sidebar panel and `http://127.0.0.1:13090` are the same interface (the sidebar loads it from the same-origin route `/__taskflow/` served by DSH, so remote / domain access works too):
 
-- **Sidebar**: Today / Planned / All / Completed / Trash views plus lists for filtering.
+- **Sidebar**: Today / Calendar / Planned / All / Completed / Trash views plus lists for filtering.
 - **Center**: natural-language quick add, tasks grouped by Overdue / Today / Tomorrow; the Today view also shows the focus timer and habit strip.
-- **Detail drawer**: click any task to edit title, description, priority, list, due date/time, tags, subtasks, or to complete/delete it.
+- **Detail drawer**: click any task to edit title, description, priority, list, due date/time, tags, subtasks, start a focus session on it, or complete/delete it.
 
 ![Task detail drawer: edit fields, manage subtasks, complete or delete](img/panel-detail.webp)
 
@@ -43,6 +47,24 @@ Quick add understands dates (today / tomorrow / specific dates), times, prioriti
 On small screens the layout switches to horizontal view tabs, a drawer sidebar, and a bottom detail sheet:
 
 ![Mobile today view](img/panel-mobile.webp)
+
+### Calendar view
+
+- **Calendar** in the sidebar shows a month grid starting on Monday: each day lists up to two tasks due that date (`+N` for more), priority color bars, overdue highlighted, completed struck through. On small screens cells collapse to colored dots with the full agenda below.
+- `‹ ›` switches months and **Today** jumps back; click any date (including leading/trailing days) to see its agenda below.
+- The input box adds a task straight to the selected date (Enter to save); clicking an agenda task opens its detail drawer.
+
+## Focus and habits
+
+The Today view opens with a combined focus and habit strip:
+
+1. Click **Start focus**: pick an optional task and a duration (15 / 25 / 45 / 60 minutes, default `pomodoroMinutes`). You can also click **Focus on this task** at the bottom of any task's detail drawer.
+2. While running, the strip turns into a countdown (e.g. `24:31`) with the linked task title. **Finish** records elapsed minutes and credits the linked task; **Abandon** marks the session interrupted without credit.
+3. Reaching zero completes the session automatically. Today's total minutes appear in the strip; task rows show `focus done/planned`.
+4. Focus also works from chat: “start a 45-minute focus on …”, “finish focus”, “abandon focus”.
+5. Habits: click a habit chip to check in for today (click again to undo); click **New** to create one with a name and daily / weekly / monthly cadence.
+
+> The countdown runs while the panel is open; closing the panel loses nothing and re-opening continues from the original start time, but no system notification is raised.
 
 ## Recurrence and reminders
 
