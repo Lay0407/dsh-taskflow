@@ -1,9 +1,12 @@
 import type { Context } from '@deepseek-ai/cordis'
-import { defineTool, type JsonValue, type ParameterPropertySpec } from '@deepseek-ai/dsh-tools'
+import { defineTool, type ParameterPropertySpec } from '@deepseek-ai/dsh-tools'
 import type { ResolvedConfig } from './config.js'
 import { formatBriefing, formatTask, formatTaskList, presentationMeta, textBlock } from './formatting.js'
 import type { Priority, RecurrenceRule, Task } from './model.js'
 import { TaskFlowService, type TaskFilter, type TaskInput } from './store.js'
+
+/** 与 DSH 0.3/0.4 的 JsonValue 结构一致；0.4.0 起该类型不再从 dsh-tools 顶层导出 */
+type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
 
 type ToolEnvelope = {
   kind: string

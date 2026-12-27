@@ -56,13 +56,15 @@ test('服务层：CRUD、重复续期、提醒、番茄、习惯与持久化', a
   }
   const ctx = new Context()
   const svc = new TaskFlowService(ctx, config)
+  const today = localDate(Date.now(), tz)
+  const tomorrow = addDays(today, 1)
   try {
     const events = []
     ctx.on('taskflow/task-created', (t) => events.push(`created:${t.title}`))
     ctx.on('taskflow/task-completed', (t) => events.push(`completed:${t.title}`))
 
     const { task, parsed } = await svc.quickAdd('明天下午3点 高优先级 交周报 #工作 提醒我')
-    assert.equal(task.dueDate, '2026-12-27')
+    assert.equal(task.dueDate, tomorrow)
     assert.equal(task.dueTime, '15:00')
     assert.equal(task.priority, 3)
     assert.equal(parsed.title, '交周报')
@@ -82,33 +84,33 @@ test('服务层：CRUD、重复续期、提醒、番茄、习惯与持久化', a
     assert.equal(session.interrupted, false)
 
     // 重复任务完成后自动生成下一实例
-    const daily = await svc.createTask({ title: '每日站会', dueDate: '2026-12-26', dueTime: '09:30', recurrence: { freq: 'daily', interval: 1 } })
+    const daily = await svc.createTask({ title: '每日站会', dueDate: today, dueTime: '09:30', recurrence: { freq: 'daily', interval: 1 } })
     const { next } = await svc.completeTask(daily.id)
-    assert.equal(next?.dueDate, '2026-12-27')
+    assert.equal(next?.dueDate, tomorrow)
     assert.equal((await svc.queryTasks({ keyword: '每日站会' })).length, 1)
     assert.ok(events.includes('created:每日站会'))
     assert.ok(events.includes('completed:每日站会'))
 
     // 提醒判定：15:00 的任务，14:45 应触发
-    const due = await svc.checkReminders(Date.parse('2026-12-27T14:45:00+08:00'))
+    const due = await svc.checkReminders(Date.parse(`${tomorrow}T14:45:00+08:00`))
     assert.equal(due.length, 1)
     assert.equal(due[0].task.id, task.id)
-    const repeat = await svc.checkReminders(Date.parse('2026-12-27T14:46:00+08:00'))
+    const repeat = await svc.checkReminders(Date.parse(`${tomorrow}T14:46:00+08:00`))
     assert.equal(repeat.length, 0)
 
     // 习惯打卡
     const habit = await svc.habitCreate('阅读', { freq: 'daily', interval: 1 })
-    await svc.habitCheckin(habit.id, localDate(now, tz))
+    await svc.habitCheckin(habit.id, today)
     const habits = await svc.habitList()
     assert.equal(habits[0].checkedToday, true)
 
     // 简报与日历
     const briefing = await svc.briefing()
-    assert.equal(briefing.date, localDate(now, tz))
+    assert.equal(briefing.date, today)
     // 今日完成的任务应计入简报（回归：queryTasks 默认过滤已完成任务导致计数恒为 0）
     assert.ok(briefing.completedTodayCount >= 1)
-    const calendar = await svc.calendar('2026-12-26', addDays('2026-12-26', 2))
-    assert.ok(calendar['2026-12-27']?.length >= 1)
+    const calendar = await svc.calendar(today, addDays(today, 2))
+    assert.ok(calendar[tomorrow]?.length >= 1)
   } finally {
     await svc.dispose()
     rmSync(dir, { recursive: true, force: true })

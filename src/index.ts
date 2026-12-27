@@ -73,11 +73,13 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     })
   }
 
-  // 可选设置卡片：仅当宿主提供 dsh-settings 服务时注册命名空间
+  // 可选设置卡片：0.4.0 的 settings 服务改为从 Config schema 自动生成表单，
+  // 仅在宿主仍提供旧 installSection 接口时注册命名空间，避免新宿主下抛 TypeError
   ctx.inject(['settings'], (settingsCtx) => {
     const settings = (settingsCtx as unknown as {
-      settings: { installSection: (scope: Context, ns: string, schema: unknown, current: unknown, options?: unknown) => void }
+      settings?: { installSection?: (scope: Context, ns: string, schema: unknown, current: unknown, options?: unknown) => void }
     }).settings
+    if (!settings || typeof settings.installSection !== 'function') return
     settings.installSection(ctx, 'dsh-taskflow', Config, config, { applies: 'restart' })
   })
 

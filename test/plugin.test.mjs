@@ -144,3 +144,30 @@ test('插件激活：向 DSH webServer 注册同源前缀路由，卸载时释�
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('DSH 0.4 契约：宿主 settings 服务无 installSection 时插件仍正常激活', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'dsh-taskflow-plugin-settings-'))
+  const ctx = new Context()
+  const defs = []
+  const sections = []
+  ctx.provide('tools', { register: (def) => defs.push(def) })
+  ctx.provide('settings', { describe: () => [], configure: () => () => {} })
+  ctx.provide('systemPrompt', { section: (s) => { sections.push(s); return () => {} } })
+  const fiber = ctx.plugin(plugin, {
+    dataDir: dir,
+    enableReminderTimer: false,
+    webPanel: false,
+    promptGuidance: true,
+  })
+
+  try {
+    await fiber
+    await new Promise((r) => setTimeout(r, 50))
+    assert.equal(defs.length, 13)
+    assert.equal(sections.length, 1)
+    assert.equal(sections[0].name, 'taskflow:guidance')
+  } finally {
+    await fiber.dispose()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
